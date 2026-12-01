@@ -1,89 +1,53 @@
-/**
- * Crypto — einweg-Hashing und symmetrische Verschlüsselung via Web Crypto API.
- *
- * Warum PBKDF2 statt bcrypt/argon2:
- *   bcrypt/argon2 laufen nicht nativ im Browser ohne WASM-Bundle.
- *   PBKDF2 ist im Web Crypto Standard enthalten, läuft in allen Browsern,
- *   und ist mit 310.000 Iterationen (OWASP-Empfehlung 2024) sicher genug
- *   für eine localStorage-basierte App ohne Server.
- *
- * Warum SHA-256 als PRF für PBKDF2:
- *   SHA-512 ist auf 32-Bit-Systemen langsamer, bietet aber für Passwort-
- *   Hashing keinen praktischen Vorteil gegenüber SHA-256 bei gleicher
- *   Iterationszahl.
- */
-
-const PBKDF2_ITERATIONS = 310_000;
+// PBKDF2 weil bcrypt/argon2 ohne WASM-Bundle nicht im Browser laufen.
+const PBKDF2_ITERATIONS = 310_000; // OWASP-Empfehlung 2024
 const SALT_BYTES = 32;
 const KEY_BITS = 256;
 
 export const Crypto = {
 
-  /**
-   * Passwort hashen — gibt einen hex-String zurück: salt:hash
-   * Einweg: aus dem Hash kann das Passwort NICHT zurückgewonnen werden.
-   */
   async hashPassword(password) {
     const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
     const hash = await _pbkdf2(password, salt);
     return _toHex(salt) + ':' + _toHex(hash);
   },
 
-  /**
-   * Passwort gegen gespeicherten Hash prüfen.
-   * Gibt true zurück, wenn das Passwort stimmt.
-   */
   async verifyPassword(password, stored) {
     const [saltHex, hashHex] = stored.split(':');
     if (!saltHex || !hashHex) return false;
-    const salt = _fromHex(saltHex);
-    const expected = _fromHex(hashHex);
-    const actual = await _pbkdf2(password, salt);
-    return _timingSafeEqual(actual, expected);
+    const actual = await _pbkdf2(password, _fromHex(saltHex));
+    return _timingSafeEqual(actual, _fromHex(hashHex));
   },
 
-  /**
-   * Zufälliges Token erzeugen (für CSRF, Session-IDs).
-   * 32 Bytes = 256 Bit Entropie.
-   */
   randomToken(bytes = 32) {
     return _toHex(crypto.getRandomValues(new Uint8Array(bytes)));
   },
 
-  /**
-   * Sensible Daten (z. B. Zahlungsinformationen) symmetrisch verschlüsseln.
-   * Gibt einen Base64-String zurück: iv:ciphertext
-   * Der Schlüssel kommt aus einem nutzerspezifischen Secret (tenantId + salt).
-   */
   async encrypt(plaintext, keyMaterial) {
     const key = await _deriveAesKey(keyMaterial);
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const encoded = new TextEncoder().encode(plaintext);
-    const ciphertext = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+    const ciphertext = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      key,
+      new TextEncoder().encode(plaintext),
+    );
     return _toB64(iv) + ':' + _toB64(new Uint8Array(ciphertext));
   },
 
-  /**
-   * Verschlüsselte Daten entschlüsseln.
-   * Gibt null zurück wenn das Secret falsch oder die Daten beschädigt sind.
-   */
   async decrypt(ciphertext, keyMaterial) {
     try {
       const [ivB64, dataB64] = ciphertext.split(':');
       const key = await _deriveAesKey(keyMaterial);
-      const iv = _fromB64(ivB64);
-      const data = _fromB64(dataB64);
-      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+      const plain = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: _fromB64(ivB64) },
+        key,
+        _fromB64(dataB64),
+      );
       return new TextDecoder().decode(plain);
     } catch {
       return null;
     }
   },
 
-  /**
-   * Input-String für sicheres Einsetzen in innerHTML escapen.
-   * Verhindert XSS wenn Nutzerdaten in HTML-Strings eingebettet werden.
-   */
   escapeHtml(str) {
     if (str == null) return '';
     return String(str)
@@ -91,29 +55,21 @@ export const Crypto = {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#x27;');
+      .replace(/'/g, '&#x27;')
+      .replace(/\//g, '&#x2F;');
   },
 
-  /**
-   * E-Mail-Adresse validieren.
-   */
   isValidEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email).trim());
   },
 
-  /**
-   * Passwort-Stärke prüfen. Gibt { ok, reason } zurück.
-   * Mindestanforderungen: 8 Zeichen, 1 Großbuchstabe, 1 Zahl.
-   */
   checkPasswordStrength(password) {
-    if (password.length < 8)        return { ok: false, reason: 'Mindestens 8 Zeichen' };
-    if (!/[A-Z]/.test(password))    return { ok: false, reason: 'Mindestens 1 Großbuchstabe' };
-    if (!/[0-9]/.test(password))    return { ok: false, reason: 'Mindestens 1 Zahl' };
+    if (password.length < 8)      return { ok: false, reason: 'Mindestens 8 Zeichen' };
+    if (!/[A-Z]/.test(password))  return { ok: false, reason: 'Mindestens 1 Großbuchstabe' };
+    if (!/[0-9]/.test(password))  return { ok: false, reason: 'Mindestens 1 Zahl' };
     return { ok: true, reason: '' };
   },
 };
-
-// ── private Hilfsfunktionen ───────────────────────────────────────────────────
 
 async function _pbkdf2(password, salt) {
   const keyMat = await crypto.subtle.importKey(
@@ -143,7 +99,7 @@ async function _deriveAesKey(material) {
     {
       name: 'PBKDF2',
       hash: 'SHA-256',
-      salt: new TextEncoder().encode('bueroklar-aes-salt-v1'),
+      salt: new TextEncoder().encode('bueroklar-aes-v1'),
       iterations: 100_000,
     },
     keyMat,
@@ -153,7 +109,7 @@ async function _deriveAesKey(material) {
   );
 }
 
-// Timing-safe Vergleich verhindert Timing-Angriffe beim Hash-Vergleich
+// Bitweises OR über alle Bytes verhindert Early-Exit — kein Timing-Leak.
 function _timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
   let diff = 0;

@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { db } from '../server.js';
-import { assertTenantAccess } from '../middleware/requireTenant.js';
 
 export const invoicesRouter = Router();
 
@@ -14,17 +13,14 @@ const invoiceSchema = z.object({
   date:        z.string().date().optional(),
 });
 
-// GET /api/invoices — alle Rechnungen des eigenen Mandanten
 invoicesRouter.get('/', async (req, res) => {
   const result = await db.query(
-    // Parametrisierte Query — kein SQL-Injection möglich
     'SELECT * FROM invoices WHERE tenant_id = $1 ORDER BY created_at DESC',
     [req.tenantId],
   );
   res.json(result.rows);
 });
 
-// GET /api/invoices/:id — eine Rechnung (nur eigener Mandant)
 invoicesRouter.get('/:id', async (req, res) => {
   const result = await db.query(
     'SELECT * FROM invoices WHERE id = $1 AND tenant_id = $2',
@@ -34,17 +30,13 @@ invoicesRouter.get('/:id', async (req, res) => {
   res.json(result.rows[0]);
 });
 
-// POST /api/invoices — neue Rechnung erstellen
 invoicesRouter.post('/', async (req, res) => {
   const parsed = invoiceSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return res.status(400).json({ error: parsed.error.errors[0].message });
-  }
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.errors[0].message });
 
   const { customer, service, net, vatRate, paymentDays, date } = parsed.data;
   const gross = net * (1 + vatRate / 100);
 
-  // Nächste Rechnungsnummer für diesen Mandanten
   const countRes = await db.query(
     'SELECT COUNT(*) FROM invoices WHERE tenant_id = $1',
     [req.tenantId],
@@ -60,13 +52,11 @@ invoicesRouter.post('/', async (req, res) => {
   res.status(201).json(result.rows[0]);
 });
 
-// PATCH /api/invoices/:id/status — Status ändern (bezahlt, storniert)
 invoicesRouter.patch('/:id/status', async (req, res) => {
   const { status } = req.body;
   if (!['open', 'paid', 'overdue', 'cancelled'].includes(status)) {
     return res.status(400).json({ error: 'Ungültiger Status' });
   }
-
   const result = await db.query(
     'UPDATE invoices SET status = $1, updated_at = NOW() WHERE id = $2 AND tenant_id = $3 RETURNING *',
     [status, req.params.id, req.tenantId],
