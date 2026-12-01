@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: api/package-lock.json
+
+      - run: npm ci
+        working-directory: api
+
+      - run: npm run lint
+        working-directory: api
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    needs: lint
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: bueroklar_test
+          POSTGRES_USER: bk
+          POSTGRES_PASSWORD: test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: api/package-lock.json
+
+      - run: npm ci
+        working-directory: api
+
+      - run: psql -f db/init.sql
+        working-directory: api
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGDATABASE: bueroklar_test
+          PGUSER: bk
+          PGPASSWORD: test
+
+      - run: npm test
+        working-directory: api
+        env:
+          DATABASE_URL: postgres://bk:test@localhost:5432/bueroklar_test
+          REDIS_URL: redis://localhost:6379
+          JWT_SECRET: ci-test-secret-not-used-in-prod
+          NODE_ENV: test
+
+  docker:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: test
+    # Nur auf main bauen, nicht auf jedem PR
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build API image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./api
+          push: false
+          tags: bueroklar-api:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

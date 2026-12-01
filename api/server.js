@@ -7,6 +7,7 @@ import { authRouter } from './routes/auth.js';
 import { invoicesRouter } from './routes/invoices.js';
 import { receiptsRouter } from './routes/receipts.js';
 import { usersRouter } from './routes/users.js';
+import { employeesRouter } from './routes/employees.js';
 import { requireAuth } from './middleware/requireAuth.js';
 import { requireTenant } from './middleware/requireTenant.js';
 
@@ -42,9 +43,10 @@ app.get('/api/health', async (_req, res) => {
 });
 
 app.use('/api/auth', authRouter);
-app.use('/api/invoices', requireAuth, requireTenant, invoicesRouter);
-app.use('/api/receipts', requireAuth, requireTenant, receiptsRouter);
-app.use('/api/users',    requireAuth, requireTenant, usersRouter);
+app.use('/api/invoices',  requireAuth, requireTenant, invoicesRouter);
+app.use('/api/receipts',  requireAuth, requireTenant, receiptsRouter);
+app.use('/api/users',     requireAuth, requireTenant, usersRouter);
+app.use('/api/employees', requireAuth, requireTenant, employeesRouter);
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Nicht gefunden' }));
 
