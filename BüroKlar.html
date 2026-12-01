@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BüroKlar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   DESIGN TOKENS — BüroKlar 2026
+   Palette: Schiefer + Sage + Linen
+═══════════════════════════════════════ */
+:root {
+  /* Neutrals */
+  --ink-900: #1C1F26;
+  --ink-800: #2A2E38;
+  --ink-700: #3D4250;
+  --ink-500: #6B7180;
+  --ink-400: #9499A5;
+  --ink-200: #DDE0E8;
+  --ink-100: #EDEEF2;
+  --ink-50:  #F7F6F3;
+  --white:   #FFFFFF;
+
+  /* Sage — primary action */
+  --sage-700: #2E5C3F;
+  --sage-600: #3D7352;
+  --sage-500: #4A7C59;
+  --sage-100: #E8F0EB;
+  --sage-50:  #F2F7F3;
+
+  /* Amber — warning */
+  --amber-600: #B45309;
+  --amber-100: #FEF3C7;
+
+  /* Rose — danger */
+  --rose-600:  #BE123C;
+  --rose-100:  #FFE4E6;
+
+  /* Typography */
+  --font: 'DM Sans', system-ui, sans-serif;
+  --text-xs:   11px;
+  --text-sm:   13px;
+  --text-base: 14px;
+  --text-md:   15px;
+  --text-lg:   18px;
+  --text-xl:   22px;
+  --text-2xl:  28px;
+
+  /* Space */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
+  --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px;
+
+  /* Shape */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(28,31,38,0.06);
+  --shadow-md: 0 3px 8px rgba(28,31,38,0.08), 0 1px 2px rgba(28,31,38,0.04);
+  --shadow-lg: 0 8px 24px rgba(28,31,38,0.10), 0 2px 6px rgba(28,31,38,0.05);
+
+  /* Layout */
+  --sidebar-w: 220px;
+}
+
+/* ═══ RESET ═══ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--font); background: var(--ink-50); color: var(--ink-900); font-size: var(--text-base); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button { font-family: var(--font); cursor: pointer; border: none; background: none; }
+input, select, textarea { font-family: var(--font); font-size: var(--text-base); }
+a { color: inherit; text-decoration: none; }
+
+/* RTL */
+[dir="rtl"] .sidebar { left: auto; right: 0; border-right: none; border-left: 1px solid var(--ink-100); }
+[dir="rtl"] .main { margin-left: 0; margin-right: var(--sidebar-w); }
+[dir="rtl"] .nav-count { margin-left: 0; margin-right: auto; }
+
+/* ═══════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════ */
+.auth-screen {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--white);
+}
+.auth-screen.hidden { display: none; }
+
+.auth-left {
+  background: var(--ink-900);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px;
+  color: var(--white);
+}
+.auth-brand { display: flex; align-items: center; gap: 10px; }
+.auth-brand-mark {
+  width: 36px; height: 36px;
+  background: var(--sage-500);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 16px; color: var(--white);
+  letter-spacing: -0.5px;
+}
+.auth-brand-name { font-size: var(--text-lg); font-weight: 600; letter-spacing: -0.3px; }
+
+.auth-left-body { }
+.auth-left-headline {
+  font-size: 32px; font-weight: 300; line-height: 1.25;
+  letter-spacing: -0.5px; color: var(--white); margin-bottom: var(--s4);
+}
+.auth-left-headline strong { font-weight: 600; }
+.auth-left-sub { font-size: var(--text-sm); color: var(--ink-400); line-height: 1.6; }
+
+.auth-left-badges { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.auth-left-badge {
+  padding: 4px 10px; border-radius: 20px;
+  border: 1px solid var(--ink-700);
+  font-size: var(--text-xs); font-weight: 500; color: var(--ink-400);
+}
+
+.auth-right {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 48px 40px;
+  background: var(--ink-50);
+}
+.auth-form-wrap { width: 100%; max-width: 380px; }
+.auth-form-title { font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.4px; color: var(--ink-900); margin-bottom: 4px; }
+.auth-form-sub { font-size: var(--text-sm); color: var(--ink-500); margin-bottom: var(--s8); }
+
+/* Role selector */
+.role-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-bottom: var(--s6); }
+.role-opt {
+  border: 1.5px solid var(--ink-200);
+  border-radius: var(--r-md);
+  padding: 12px 10px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  display: flex; align-items: center; gap: 10px;
+}
+.role-opt:hover { border-color: var(--sage-500); background: var(--sage-50); }
+.role-opt.active { border-color: var(--sage-500); background: var(--sage-50); }
+.role-opt-icon {
+  width: 32px; height: 32px; border-radius: var(--r-sm);
+  background: var(--ink-100); display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+}
+.role-opt.active .role-opt-icon { background: var(--sage-100); }
+.role-opt-text { flex: 1; }
+.role-opt-name { font-size: var(--text-sm); font-weight: 600; color: var(--ink-800); }
+.role-opt-desc { font-size: var(--text-xs); color: var(--ink-400); }
+
+.fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: var(--s4); }
+.fg label { font-size: var(--text-xs); font-weight: 600; color: var(--ink-600, #4b5260); letter-spacing: .2px; }
+.fg input, .fg select, .fg textarea {
+  padding: 10px 13px;
+  border: 1.5px solid var(--ink-200);
+  border-radius: var(--r-sm);
+  background: var(--white);
+  color: var(--ink-900);
+  outline: none;
+  transition: border-color .15s;
+  width: 100%;
+}
+.fg input:focus, .fg select:focus { border-color: var(--sage-500); box-shadow: 0 0 0 3px var(--sage-100); }
+
+.btn-primary {
+  width: 100%; padding: 11px;
+  background: var(--ink-900); color: var(--white);
+  border-radius: var(--r-sm); font-size: var(--text-md);
+  font-weight: 600; letter-spacing: -.2px;
+  transition: background .15s;
+  margin-top: var(--s2);
+}
+.btn-primary:hover { background: var(--ink-800); }
+
+/* ═══════════════════════════════════════
+   BRANCH SELECT
+═══════════════════════════════════════ */
+.branch-screen {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; padding: 32px;
+  background: var(--ink-50);
+}
+.branch-screen.hidden { display: none; }
+.branch-screen-title { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.5px; margin-bottom: 6px; }
+.branch-screen-sub { font-size: var(--text-sm); color: var(--ink-500); margin-bottom: 36px; }
+.branch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; width: 100%; max-width: 760px; }
+.branch-opt {
+  background: var(--white); border: 1.5px solid var(--ink-100);
+  border-radius: var(--r-lg); padding: 24px 16px;
+  cursor: pointer; text-align: center;
+  transition: border-color .15s, transform .15s, box-shadow .15s;
+  box-shadow: var(--shadow-sm);
+}
+.branch-opt:hover { border-color: var(--sage-500); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.branch-opt.active { border-color: var(--sage-500); background: var(--sage-50); }
+.branch-opt-icon { font-size: 32px; margin-bottom: 10px; }
+.branch-opt-name { font-size: var(--text-sm); font-weight: 600; color: var(--ink-900); }
+.branch-opt-hint { font-size: var(--text-xs); color: var(--ink-400); margin-top: 3px; }
+.btn-continue {
+  margin-top: 32px; padding: 12px 36px;
+  background: var(--ink-900); color: var(--white);
+  border-radius: var(--r-sm); font-size: var(--text-md); font-weight: 600;
+  transition: background .15s;
+}
+.btn-continue:hover { background: var(--ink-800); }
+
+/* ═══════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════ */
+.app { display: none; min-height: 100vh; }
+.app.on { display: flex; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: var(--sidebar-w); min-height: 100vh;
+  background: var(--white);
+  border-right: 1px solid var(--ink-100);
+  display: flex; flex-direction: column;
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: 300;
+  transition: transform .25s;
+}
+.sb-top { padding: 18px 16px 12px; border-bottom: 1px solid var(--ink-100); }
+.sb-brand { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
+.sb-brand-mark {
+  width: 28px; height: 28px; background: var(--ink-900);
+  border-radius: 7px; display: flex; align-items: center;
+  justify-content: center; font-size: 13px; font-weight: 700; color: var(--white);
+}
+.sb-brand-name { font-size: 15px; font-weight: 700; color: var(--ink-900); letter-spacing: -.3px; }
+.sb-branch { font-size: var(--text-xs); color: var(--ink-400); font-weight: 400; }
+
+.sb-user {
+  display: flex; align-items: center; gap: 9px;
+  background: var(--ink-50); border-radius: var(--r-sm);
+  padding: 8px 10px;
+}
+.sb-avatar {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--white); flex-shrink: 0;
+}
+.sb-user-name { font-size: var(--text-xs); font-weight: 600; color: var(--ink-800); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-role-pill { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 20px; white-space: nowrap; }
+.pill-sage { background: var(--sage-100); color: var(--sage-700); }
+.pill-amber { background: var(--amber-100); color: var(--amber-600); }
+.pill-ink { background: var(--ink-100); color: var(--ink-700); }
+
+.sb-nav { padding: 10px 8px; flex: 1; overflow-y: auto; }
+.sb-section { margin-bottom: 18px; }
+.sb-section-label {
+  font-size: 10px; font-weight: 600; color: var(--ink-400);
+  letter-spacing: .6px; padding: 0 8px; margin-bottom: 3px;
+  text-transform: uppercase;
+}
+.nav-link {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 9px; border-radius: var(--r-sm);
+  font-size: var(--text-sm); font-weight: 500; color: var(--ink-600, #4b5260);
+  cursor: pointer; transition: background .12s, color .12s;
+  margin-bottom: 1px; white-space: nowrap;
+}
+.nav-link:hover { background: var(--ink-50); color: var(--ink-900); }
+.nav-link.on { background: var(--ink-900); color: var(--white); }
+.nav-icon { width: 15px; height: 15px; flex-shrink: 0; opacity: .65; }
+.nav-link.on .nav-icon { opacity: 1; }
+.nav-count { margin-left: auto; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; background: var(--rose-100); color: var(--rose-600); }
+.nav-link.on .nav-count { background: rgba(255,255,255,.2); color: var(--white); }
+
+.sb-bottom { padding: 10px 12px 16px; border-top: 1px solid var(--ink-100); }
+.compliance-strip {
+  background: var(--sage-50); border: 1px solid var(--sage-100);
+  border-radius: var(--r-sm); padding: 8px 10px; margin-bottom: 8px;
+}
+.compliance-strip-title { font-size: 10px; font-weight: 700; color: var(--sage-700); margin-bottom: 2px; }
+.compliance-strip-items { font-size: 10px; color: var(--ink-500); line-height: 1.6; }
+
+/* Language selector */
+.lang-select-wrap { position: relative; margin-bottom: 8px; }
+.lang-trigger {
+  width: 100%; padding: 7px 10px;
+  border: 1px solid var(--ink-200); border-radius: var(--r-sm);
+  background: var(--white); display: flex; align-items: center; gap: 7px;
+  font-size: var(--text-xs); font-weight: 500; color: var(--ink-700);
+  cursor: pointer; transition: border-color .12s;
+}
+.lang-trigger:hover { border-color: var(--ink-400); }
+.lang-trigger-flag { font-size: 15px; }
+.lang-trigger-name { flex: 1; text-align: left; }
+.lang-trigger-caret { color: var(--ink-400); font-size: 10px; transition: transform .15s; }
+.lang-trigger.open .lang-trigger-caret { transform: rotate(180deg); }
+.lang-dropdown {
+  position: absolute; bottom: calc(100% + 4px); left: 0; right: 0;
+  background: var(--white); border: 1px solid var(--ink-200);
+  border-radius: var(--r-md); box-shadow: var(--shadow-lg);
+  overflow: hidden; display: none; z-index: 500;
+}
+.lang-dropdown.open { display: block; }
+.lang-option {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 12px; cursor: pointer; font-size: var(--text-sm);
+  color: var(--ink-800); transition: background .1s;
+}
+.lang-option:hover { background: var(--ink-50); }
+.lang-option.active { background: var(--sage-50); color: var(--sage-700); font-weight: 600; }
+.lang-option-flag { font-size: 16px; }
+.lang-option-name { flex: 1; }
+.lang-option-tick { font-size: 11px; color: var(--sage-500); }
+
+.btn-logout {
+  width: 100%; padding: 7px; border: 1px solid var(--ink-100);
+  border-radius: var(--r-sm); background: var(--white);
+  font-size: var(--text-xs); font-weight: 500; color: var(--ink-500);
+  transition: all .12s;
+}
+.btn-logout:hover { background: var(--rose-100); color: var(--rose-600); border-color: var(--rose-100); }
+
+/* ── Main area ── */
+.main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  height: 52px; background: var(--white);
+  border-bottom: 1px solid var(--ink-100);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; position: sticky; top: 0; z-index: 200;
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.hamburger { display: none; padding: 6px; border-radius: var(--r-sm); color: var(--ink-600, #4b5260); }
+.hamburger:hover { background: var(--ink-100); }
+.page-title { font-size: var(--text-md); font-weight: 600; color: var(--ink-900); letter-spacing: -.2px; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 14px; border-radius: var(--r-sm);
+  font-size: var(--text-sm); font-weight: 600;
+  cursor: pointer; border: none; transition: all .12s; white-space: nowrap;
+}
+.btn-dark { background: var(--ink-900); color: var(--white); }
+.btn-dark:hover { background: var(--ink-800); }
+.btn-outline { background: var(--white); color: var(--ink-700); border: 1px solid var(--ink-200); }
+.btn-outline:hover { background: var(--ink-50); border-color: var(--ink-300, #c5c9d4); }
+.btn-sage { background: var(--sage-500); color: var(--white); }
+.btn-sage:hover { background: var(--sage-600); }
+.btn-xs { padding: 4px 10px; font-size: var(--text-xs); }
+.btn-sm { padding: 6px 12px; font-size: var(--text-xs); }
+
+/* Content */
+.content { padding: 24px; flex: 1; }
+.view { display: none; } .view.on { display: block; }
+
+/* ── Cards & layout ── */
+.card {
+  background: var(--white); border: 1px solid var(--ink-100);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.card-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--ink-100);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+.card-title { font-size: var(--text-sm); font-weight: 600; color: var(--ink-900); }
+.card-body { padding: 16px 18px; }
+
+.grid-kpi { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+.kpi {
+  background: var(--white); border: 1px solid var(--ink-100);
+  border-radius: var(--r-lg); padding: 18px; box-shadow: var(--shadow-sm);
+}
+.kpi-label { font-size: var(--text-xs); font-weight: 500; color: var(--ink-400); margin-bottom: 6px; letter-spacing: .1px; }
+.kpi-value { font-size: 24px; font-weight: 300; color: var(--ink-900); letter-spacing: -1px; }
+.kpi-value span { font-size: var(--text-sm); font-weight: 500; color: var(--ink-400); letter-spacing: 0; }
+.kpi-delta { font-size: var(--text-xs); font-weight: 600; margin-top: 6px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 20px; }
+.delta-up { background: var(--sage-100); color: var(--sage-700); }
+.delta-dn { background: var(--rose-100); color: var(--rose-600); }
+
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.g21 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+
+/* ── Tables ── */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; font-size: var(--text-xs); font-weight: 600;
+  color: var(--ink-400); padding: 10px 16px;
+  background: var(--ink-50); border-bottom: 1px solid var(--ink-100);
+  white-space: nowrap; letter-spacing: .2px;
+}
+td { padding: 11px 16px; font-size: var(--text-sm); border-bottom: 1px solid var(--ink-100); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--ink-50); }
+
+/* ── Badges ── */
+.badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 20px; font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
+.b-green { background: var(--sage-100); color: var(--sage-700); }
+.b-amber { background: var(--amber-100); color: var(--amber-600); }
+.b-rose  { background: var(--rose-100); color: var(--rose-600); }
+.b-ink   { background: var(--ink-100); color: var(--ink-700); }
+.b-blue  { background: #EFF6FF; color: #1D4ED8; }
+
+/* ── Alerts ── */
+.alert { border-radius: var(--r-sm); padding: 10px 13px; font-size: var(--text-sm); display: flex; align-items: flex-start; gap: 8px; margin-bottom: 16px; line-height: 1.5; }
+.alert-info { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF; }
+.alert-warn { background: var(--amber-100); border: 1px solid #FDE68A; color: #92400E; }
+.alert-success { background: var(--sage-100); border: 1px solid #A7F3D0; color: var(--sage-700); }
+.alert-danger { background: var(--rose-100); border: 1px solid #FECACA; color: var(--rose-600); }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--ink-100); margin-bottom: 20px; overflow-x: auto; }
+.tab { padding: 9px 14px; font-size: var(--text-sm); font-weight: 500; cursor: pointer; color: var(--ink-400); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color .12s; }
+.tab:hover { color: var(--ink-800); }
+.tab.on { color: var(--ink-900); border-bottom-color: var(--ink-900); font-weight: 600; }
+
+/* ── Sections ── */
+.sec-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+.sec-title { font-size: var(--text-xl); font-weight: 600; letter-spacing: -0.4px; color: var(--ink-900); }
+.sec-sub { font-size: var(--text-xs); color: var(--ink-400); margin-top: 2px; }
+
+/* ── Filter row ── */
+.filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+.search-box {
+  flex: 1; min-width: 140px; max-width: 240px;
+  padding: 7px 11px; border: 1.5px solid var(--ink-200);
+  border-radius: var(--r-sm); font-size: var(--text-sm); outline: none;
+  background: var(--white); color: var(--ink-900);
+}
+.search-box:focus { border-color: var(--ink-500); }
+select.sel {
+  padding: 7px 11px; border: 1.5px solid var(--ink-200);
+  border-radius: var(--r-sm); font-size: var(--text-sm);
+  outline: none; background: var(--white); color: var(--ink-700);
+}
+select.sel:focus { border-color: var(--ink-500); }
+
+/* ── Modal ── */
+.modal-bg { position: fixed; inset: 0; background: rgba(28,31,38,.4); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-bg.on { display: flex; }
+.modal { background: var(--white); border-radius: var(--r-xl); box-shadow: var(--shadow-lg); width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; }
+.modal-head { padding: 18px 22px 14px; border-bottom: 1px solid var(--ink-100); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-size: var(--text-md); font-weight: 600; color: var(--ink-900); letter-spacing: -.2px; }
+.modal-close { width: 28px; height: 28px; border-radius: var(--r-sm); background: var(--ink-100); font-size: 16px; color: var(--ink-500); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.modal-close:hover { background: var(--ink-200); }
+.modal-body { padding: 18px 22px; }
+.modal-foot { padding: 12px 22px; border-top: 1px solid var(--ink-100); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.r3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.fg textarea { resize: vertical; min-height: 68px; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 20px; right: 20px;
+  padding: 10px 16px; border-radius: var(--r-md);
+  font-size: var(--text-sm); font-weight: 500;
+  box-shadow: var(--shadow-lg); z-index: 9999;
+  transform: translateY(50px); opacity: 0; transition: all .25s;
+  display: flex; align-items: center; gap: 8px; max-width: 300px;
+}
+[dir="rtl"] .toast { right: auto; left: 20px; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.t-dark { background: var(--ink-900); color: var(--white); }
+.t-sage { background: var(--sage-700); color: var(--white); }
+.t-amber { background: var(--amber-600); color: var(--white); }
+
+/* ── Misc ── */
+.prog { background: var(--ink-100); border-radius: 20px; height: 4px; overflow: hidden; margin-top: 6px; }
+.prog-fill { height: 100%; border-radius: 20px; transition: width .4s; }
+.staff-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--ink-100); border-radius: var(--r-md); margin-bottom: 8px; background: var(--white); transition: border-color .12s; }
+.staff-row:hover { border-color: var(--ink-300, #c5c9d4); }
+.staff-av { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--white); flex-shrink: 0; }
+.contract-row { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 1px solid var(--ink-100); border-radius: var(--r-md); margin-bottom: 8px; background: var(--white); transition: border-color .12s; }
+.contract-row:hover { border-color: var(--ink-300, #c5c9d4); }
+.contract-ic { width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--ink-100); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+
+/* ── Kasse ── */
+.kasse-layout { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+.kasse-items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.kasse-item {
+  background: var(--white); border: 1px solid var(--ink-100);
+  border-radius: var(--r-md); padding: 14px; cursor: pointer;
+  text-align: center; transition: border-color .12s, transform .1s;
+}
+.kasse-item:hover { border-color: var(--sage-500); transform: translateY(-1px); }
+.kasse-item:active { transform: translateY(0); }
+.ki-name { font-size: var(--text-xs); font-weight: 600; color: var(--ink-800); margin-bottom: 4px; }
+.ki-price { font-size: var(--text-md); font-weight: 300; color: var(--ink-900); }
+.bon { background: var(--white); border: 1px solid var(--ink-100); border-radius: var(--r-lg); padding: 20px; }
+.bon-items { display: flex; flex-direction: column; gap: 6px; min-height: 80px; margin: 12px 0; }
+.bon-row { display: flex; justify-content: space-between; font-size: var(--text-sm); }
+.bon-total { border-top: 1.5px solid var(--ink-900); padding-top: 10px; display: flex; justify-content: space-between; font-weight: 600; font-size: var(--text-md); }
+
+/* ── Payslip ── */
+.payslip { background: var(--white); border: 1px solid var(--ink-100); border-radius: var(--r-lg); padding: 24px; }
+.payslip-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--ink-100); font-size: var(--text-sm); }
+.payslip-row:last-child { border: none; }
+
+/* ── Integration card ── */
+.int-card { border: 1.5px solid var(--ink-100); border-radius: var(--r-lg); padding: 20px; cursor: pointer; transition: border-color .15s; }
+.int-card:hover { border-color: var(--ink-400); }
+.int-card.connected { border-color: var(--sage-500); background: var(--sage-50); }
+.int-name { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.5px; margin-bottom: 6px; }
+.int-desc { font-size: var(--text-sm); color: var(--ink-500); line-height: 1.55; }
+.int-status { margin-top: 12px; font-size: var(--text-xs); font-weight: 600; }
+
+/* ── Overlay ── */
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(28,31,38,.4); z-index: 290; }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 1100px) {
+  .grid-kpi { grid-template-columns: repeat(2, 1fr); }
+  .g21 { grid-template-columns: 1fr; }
+  .kasse-layout { grid-template-columns: 1fr; }
+  .g3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .auth-screen { grid-template-columns: 1fr; }
+  .auth-left { display: none; }
+  .sidebar { transform: translateX(-100%); }
+  [dir="rtl"] .sidebar { transform: translateX(100%); }
+  .sidebar.open { transform: none; }
+  .sidebar-overlay.open { display: block; }
+  .main { margin-left: 0 !important; margin-right: 0 !important; }
+  .hamburger { display: flex; }
+  .grid-kpi { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .g2, .g3, .g21 { grid-template-columns: 1fr; }
+  .r2, .r3 { grid-template-columns: 1fr; }
+  .content { padding: 14px; }
+  .topbar { padding: 0 14px; }
+  .branch-grid { grid-template-columns: repeat(2, 1fr); }
+  .topbar-right .btn-outline { display: none; }
+}
+@media (max-width: 480px) {
+  .grid-kpi { grid-template-columns: 1fr 1fr; }
+  .kpi-value { font-size: 20px; }
+  .role-row { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── Auth enhancements ── */
+.auth-tabs { display:flex; border-bottom:1px solid var(--ink-200); margin-bottom:20px; gap:0; }
+.auth-tab { flex:1; text-align:center; padding:10px; cursor:pointer; font-size:var(--text-sm); color:var(--ink-400); border-bottom:2px solid transparent; transition:all .15s; }
+.auth-tab.on { color:var(--ink-900); font-weight:600; border-bottom-color:var(--ink-900); }
+.social-btn {
+  width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
+  border:1.5px solid var(--ink-200); background:#fff; border-radius:var(--r-md);
+  padding:10px 16px; font-size:var(--text-sm); cursor:pointer; margin-bottom:8px;
+  transition:border-color .15s, background .15s; font-weight:500; color:var(--ink-700);
+}
+.social-btn:hover { border-color:var(--ink-400); background:var(--ink-50); }
+.social-btn svg { width:18px; height:18px; flex-shrink:0; }
+.auth-divider { display:flex; align-items:center; gap:10px; color:var(--ink-300); font-size:var(--text-xs); margin:12px 0; }
+.auth-divider::before,.auth-divider::after { content:''; flex:1; height:1px; background:var(--ink-200); }
+
+.lang-abbr {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:20px; height:14px; font-size:.65rem; font-weight:800;
+  letter-spacing:.03em; background:var(--ink-200); color:var(--ink-700);
+  border-radius:3px; line-height:1;
+}
+#langFlag.text-abbr {
+  font-size:.65rem; font-weight:800; background:var(--ink-600); color:#fff;
+  border-radius:3px; padding:1px 4px; letter-spacing:.03em;
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     LOGIN
+═══════════════════════════════════════ -->
+<div class="auth-screen hidden" id="loginPage">
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-brand-mark">B</div>
+      <span class="auth-brand-name">BüroKlar</span>
+    </div>
+    <div class="auth-left-body">
+      <div class="auth-left-headline">
+        Buchhaltung,<br><strong>die endlich funktioniert.</strong>
+      </div>
+      <div class="auth-left-sub" id="loginLeftSub">
+        GoBD-konform, XRechnung &amp; ZUGFeRD, DATEV &amp; ELSTER — alles in einer App. Für Freelancer, Friseure, Restaurants und KMU.
+      </div>
+    </div>
+    <div class="auth-left-badges">
+      <span class="auth-left-badge">GoBD 2026</span>
+      <span class="auth-left-badge">XRechnung</span>
+      <span class="auth-left-badge">ZUGFeRD</span>
+      <span class="auth-left-badge">ELSTER</span>
+      <span class="auth-left-badge">DSGVO</span>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <!-- Auth tabs -->
+      <div class="auth-tabs" id="authTabs">
+        <div class="auth-tab on" id="tabLogin" onclick="setAuthMode('login')">Anmelden</div>
+        <div class="auth-tab" id="tabRegister" onclick="setAuthMode('register')">Registrieren</div>
+      </div>
+      <div class="auth-form-sub" id="authSub">Wählen Sie Ihre Rolle und melden Sie sich an</div>
+
+      <!-- Social buttons -->
+      <button class="social-btn" onclick="socialLogin('Google')">
+        <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        <span id="googleBtn">Mit Google fortfahren</span>
+      </button>
+      <button class="social-btn" onclick="socialLogin('Apple')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.4.07 2.38.73 3.19.75.98-.05 2.05-.82 3.4-.7 1.57.14 2.72.78 3.49 1.95-3.03 1.9-2.3 5.47.37 6.74-.67 1.6-1.43 3.16-2.45 4.14zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+        <span id="appleBtn">Mit Apple fortfahren</span>
+      </button>
+      <div class="auth-divider"><span id="orDivider">Oder weiter mit</span></div>
+
+      <!-- Role selection (login only) -->
+      <div id="roleSection">
+        <div class="role-row">
+          <div class="role-opt active" onclick="pickRole(this,'inhaber')" id="r-inhaber">
+            <div class="role-opt-icon">👑</div>
+            <div class="role-opt-text">
+              <div class="role-opt-name" id="roleNameInhaber">Inhaber</div>
+              <div class="role-opt-desc" id="roleDescInhaber">Voller Zugriff</div>
+            </div>
+          </div>
+          <div class="role-opt" onclick="pickRole(this,'mitarbeiter')" id="r-mitarbeiter">
+            <div class="role-opt-icon">👤</div>
+            <div class="role-opt-text">
+              <div class="role-opt-name" id="roleNameEmp">Mitarbeiter</div>
+              <div class="role-opt-desc" id="roleDescEmp">Eingeschränkt</div>
+            </div>
+          </div>
+          <div class="role-opt" onclick="pickRole(this,'steuerberater')" id="r-stb">
+            <div class="role-opt-icon">📊</div>
+            <div class="role-opt-text">
+              <div class="role-opt-name" id="roleNameStb">Steuerberater</div>
+              <div class="role-opt-desc" id="roleDescStb">Nur Buchhaltung</div>
+            </div>
+          </div>
+          <div class="role-opt" onclick="pickRole(this,'buchhalter')" id="r-buch">
+            <div class="role-opt-icon">📋</div>
+            <div class="role-opt-text">
+              <div class="role-opt-name" id="roleNameBuch">Buchhalter</div>
+              <div class="role-opt-desc" id="roleDescBuch">Belege &amp; Konten</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demo hint -->
+      <div id="demoHint" style="background:var(--sage-50);border:1px solid var(--sage-200);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:var(--text-xs);color:var(--sage-700);cursor:pointer" onclick="fillDemo()" title="Klicken zum Ausfüllen">
+        🔑 <strong>Demo:</strong> demo@bueroklar.de · demo1234 — <u>hier klicken zum Ausfüllen</u>
+      </div>
+
+      <!-- Email fields -->
+      <div class="fg" id="fieldName" style="display:none"><label>Name</label><input id="authName" type="text" autocomplete="name" placeholder="Ihr Name"></div>
+      <div class="fg"><label id="labelEmail">E-Mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="email@firma.de"></div>
+      <div class="fg"><label id="labelPass">Passwort</label><input id="authPass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+      <div class="fg" id="fieldConfirm" style="display:none"><label id="labelConfirm">Passwort bestätigen</label><input id="authConfirm" type="password" autocomplete="new-password" placeholder="••••••••"></div>
+      <div class="auth-err" id="authErr" style="color:var(--rose-500);font-size:var(--text-xs);margin-bottom:8px;display:none"></div>
+
+      <button class="btn-primary" id="authSubmitBtn" onclick="submitAuth()">Anmelden</button>
+      <div class="auth-switch-row" style="text-align:center;font-size:var(--text-xs);color:var(--ink-400);margin-top:14px">
+        <span id="switchLabel">Noch kein Konto?</span>
+        <a id="switchLink" onclick="setAuthMode('register')" style="color:var(--sage-700);cursor:pointer;margin-left:4px">Registrieren</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BRANCH ═══ -->
+<div class="branch-screen hidden" id="branchPage">
+  <div class="auth-brand" style="color:var(--ink-900);margin-bottom:40px">
+    <div class="auth-brand-mark">B</div>
+    <span class="auth-brand-name">BüroKlar</span>
+  </div>
+  <div class="branch-screen-title" id="branchTitle">Welche Branche?</div>
+  <div class="branch-screen-sub" id="branchSub">Wir passen die App genau auf Ihren Betrieb an</div>
+  <div class="branch-grid">
+    <div class="branch-opt active" onclick="pickBranch(this,'freelancer')" id="b-freelancer"><div class="branch-opt-icon">💻</div><div class="branch-opt-name" id="branchBtnF">Freelancer</div><div class="branch-opt-hint" id="branchHintF">IT · Kreativ · Beratung</div></div>
+    <div class="branch-opt" onclick="pickBranch(this,'friseur')" id="b-friseur"><div class="branch-opt-icon">✂️</div><div class="branch-opt-name" id="branchBtnS">Friseur</div><div class="branch-opt-hint" id="branchHintS">Salon · Studio</div></div>
+    <div class="branch-opt" onclick="pickBranch(this,'restaurant')" id="b-restaurant"><div class="branch-opt-icon">🍽️</div><div class="branch-opt-name" id="branchBtnR">Restaurant</div><div class="branch-opt-hint" id="branchHintR">Café · Lieferdienst</div></div>
+    <div class="branch-opt" onclick="pickBranch(this,'einzelhandel')" id="b-handel"><div class="branch-opt-icon">🏪</div><div class="branch-opt-name" id="branchBtnE">Einzelhandel</div><div class="branch-opt-hint" id="branchHintE">Laden · Shop</div></div>
+    <div class="branch-opt" onclick="pickBranch(this,'kmu')" id="b-kmu"><div class="branch-opt-icon">🏢</div><div class="branch-opt-name" id="branchBtnK">KMU / GmbH</div><div class="branch-opt-hint" id="branchHintK">Firma · Team</div></div>
+  </div>
+  <button class="btn-continue" id="branchContinue" onclick="startApp()">Weiter</button>
+</div>
+
+<!-- ═══════════════════════════════════════
+     APP
+═══════════════════════════════════════ -->
+<div class="app" id="app">
+  <div class="sidebar-overlay" id="sbOverlay" onclick="closeSb()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-brand">
+        <div class="sb-brand-mark">B</div>
+        <div>
+          <div class="sb-brand-name">BüroKlar</div>
+          <div class="sb-branch" id="sbBranch">Freelancer</div>
+        </div>
+      </div>
+      <div class="sb-user">
+        <div class="sb-avatar" id="sbAvatar" style="background:var(--ink-700)">M</div>
+        <span class="sb-user-name" id="sbName">Max Muster</span>
+        <span class="sb-role-pill pill-sage" id="sbRole">Inhaber</span>
+      </div>
+    </div>
+
+    <nav class="sb-nav" id="sbNav"></nav>
+
+    <div class="sb-bottom">
+      <div class="compliance-strip">
+        <div class="compliance-strip-title">✓ <span id="complianceLabel">DE-konform 2026</span></div>
+        <div class="compliance-strip-items">GoBD · XRechnung · ZUGFeRD<br>DSGVO · ELSTER · EN 16931</div>
+      </div>
+
+      <!-- Language dropdown -->
+      <div class="lang-select-wrap" id="langWrap">
+        <button class="lang-trigger" id="langTrigger" onclick="toggleLang()">
+          <span class="lang-trigger-flag" id="langFlag">🇩🇪</span>
+          <span class="lang-trigger-name" id="langName">Deutsch</span>
+          <span class="lang-trigger-caret" id="langCaret">▾</span>
+        </button>
+        <div class="lang-dropdown" id="langDrop">
+          <div class="lang-option active" onclick="setLang('de')"><span class="lang-option-flag">🇩🇪</span><span class="lang-option-name">Deutsch</span><span class="lang-option-tick">✓</span></div>
+          <div class="lang-option" onclick="setLang('en')"><span class="lang-option-flag">🇬🇧</span><span class="lang-option-name">English</span><span class="lang-option-tick" style="display:none">✓</span></div>
+          <div class="lang-option" onclick="setLang('ar')"><span class="lang-option-flag lang-abbr">AR</span><span class="lang-option-name">العربية</span><span class="lang-option-tick" style="display:none">✓</span></div>
+          <div class="lang-option" onclick="setLang('tr')"><span class="lang-option-flag">🇹🇷</span><span class="lang-option-name">Türkçe</span><span class="lang-option-tick" style="display:none">✓</span></div>
+          <div class="lang-option" onclick="setLang('it')"><span class="lang-option-flag">🇮🇹</span><span class="lang-option-name">Italiano</span><span class="lang-option-tick" style="display:none">✓</span></div>
+          <div class="lang-option" onclick="setLang('ru')"><span class="lang-option-flag">🇷🇺</span><span class="lang-option-name">Русский</span><span class="lang-option-tick" style="display:none">✓</span></div>
+        </div>
+      </div>
+      <!-- Lang on login screen too -->
+
+      <button class="btn-logout" id="logoutBtn" onclick="doLogout()">Abmelden</button>
+    </div>
+  </aside>
+
+  <main class="main" id="mainArea">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="toggleSb()">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 5h14a1 1 0 010 2H3a1 1 0 010-2zm0 4h14a1 1 0 010 2H3a1 1 0 010-2zm0 4h14a1 1 0 010 2H3a1 1 0 010-2z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="page-title" id="pageTitle">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-outline btn-sm" onclick="nav('integrationen')">DATEV · ELSTER</button>
+        <button class="btn btn-dark btn-sm" id="topBtn" onclick="openModal('mInv')">+ <span id="topBtnLabel">Rechnung</span></button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div id="v-dashboard" class="view on">
+        <div class="alert alert-warn"><span>⚠</span><div><strong id="dashAlertDeadline">Frist:</strong> <span id="dashAlertText">UStVA Q3 fällig am 10. Oktober 2026</span>. <span style="cursor:pointer;text-decoration:underline;font-weight:600" onclick="nav('ustva')" id="dashAlertPrepare">Jetzt vorbereiten</span></div></div>
+        <div class="grid-kpi" id="kpiGrid"></div>
+        <div class="g21">
+          <div class="card">
+            <div class="card-head"><div class="card-title" id="dashRecentTitle">Letzte Rechnungen</div><button class="btn btn-outline btn-xs" onclick="nav('rechnungen')" id="dashAllBtn">Alle</button></div>
+            <div class="tbl-wrap"><table><thead><tr><th id="dashThNr">Nr.</th><th id="dashThCustomer">Kunde</th><th id="dashThAmount">Betrag</th><th>Status</th></tr></thead><tbody id="dashTbl"></tbody></table></div>
+          </div>
+          <div class="col">
+            <div class="card">
+              <div class="card-head"><div class="card-title" id="taxCheckTitle">Steuer-Check</div></div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:9px;font-size:var(--text-sm)">
+                <div style="display:flex;align-items:center;gap:9px"><span style="color:var(--sage-500);font-size:16px">✓</span><span id="taxCh1">E-Rechnungen empfangsbereit</span></div>
+                <div style="display:flex;align-items:center;gap:9px"><span style="color:var(--sage-500);font-size:16px">✓</span><span id="taxCh2">GoBD-konforme Archivierung</span></div>
+                <div style="display:flex;align-items:center;gap:9px"><span style="color:var(--amber-600);font-size:16px">!</span><span id="taxCh3">UStVA Oktober fällig</span></div>
+                <div style="display:flex;align-items:center;gap:9px"><span style="color:var(--sage-500);font-size:16px">✓</span><span id="taxCh4">DATEV-Export bereit</span></div>
+              </div>
+            </div>
+            <div class="card" id="contractWidget">
+              <div class="card-head"><div class="card-title" id="contractWidgetTitle">Vertrags-Fristen</div></div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:12px;font-size:var(--text-sm)">
+                <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-weight:600">Webseitenpflege GmbH</span><span class="badge b-rose">14 T.</span></div><div class="prog"><div class="prog-fill" style="width:92%;background:var(--rose-600)"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-weight:600">IT-Support Mustermann</span><span class="badge b-amber">45 T.</span></div><div class="prog"><div class="prog-fill" style="width:62%;background:var(--amber-600)"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECHNUNGEN -->
+      <div id="v-rechnungen" class="view">
+        <div class="sec-head"><div><div class="sec-title" id="invTitle">Rechnungen</div><div class="sec-sub" id="invNote">XRechnung &amp; ZUGFeRD — gesetzeskonform seit Jan. 2025</div></div><button class="btn btn-dark" onclick="openModal('mInv')">+ <span id="invNewBtn">Rechnung</span></button></div>
+        <div class="alert alert-info"><span>ℹ</span><div>Seit 1. Januar 2025 müssen B2B-Rechnungen als XRechnung oder ZUGFeRD empfangen werden. BüroKlar erstellt beide Formate automatisch.</div></div>
+        <div class="filter-row">
+          <input class="search-box" id="invSearch" placeholder="Suche…" oninput="filterInv(this.value)">
+          <select class="sel" onchange="filterInvSt(this.value)"><option value="" id="invFilterAll">Alle</option><option value="paid" id="invFilterPaid">Bezahlt</option><option value="open" id="invFilterOpen">Offen</option><option value="overdue" id="invFilterOverdue">Überfällig</option></select>
+          <button class="btn btn-outline btn-sm" onclick="toast('DATEV-Export gestartet','sage')">↑ DATEV</button>
+        </div>
+        <div class="card"><div class="tbl-wrap"><table><thead><tr><th id="invThNr">Nr.</th><th id="invThCustomer">Kunde</th><th id="invThDate">Datum</th><th id="invThAmount">Betrag</th><th>Format</th><th>Status</th><th></th></tr></thead><tbody id="invTbl"></tbody></table></div></div>
+      </div>
+
+      <!-- BELEGE -->
+      <div id="v-belege" class="view">
+        <div class="sec-head"><div><div class="sec-title" id="belegeTitle">Belege &amp; Buchungen</div><div class="sec-sub" id="belegeNote">GoBD-konform · 8 Jahre unveränderbar archiviert</div></div><button class="btn btn-dark" onclick="toast('Upload bereit','sage')">↑ <span id="belegeUploadBtn">Hochladen</span></button></div>
+        <div class="g2">
+          <div class="card"><div class="card-head"><div class="card-title" id="belegeIncomeTitle">Einnahmen</div></div><div class="tbl-wrap"><table><thead><tr><th id="belegeThDate1">Datum</th><th id="belegeThDesc1">Beschreibung</th><th id="belegeThAmt1">Betrag</th></tr></thead><tbody>
+            <tr><td>15.11.2026</td><td><span id="belegeRow1Desc">Webdesign Projekt Alpha</span></td><td style="font-weight:600;color:var(--sage-700)">+2.800 €</td></tr>
+            <tr><td>12.11.2026</td><td><span id="belegeRow2Desc">SEO-Beratung</span></td><td style="font-weight:600;color:var(--sage-700)">+1.200 €</td></tr>
+            <tr><td>08.11.2026</td><td><span id="belegeRow3Desc">Support-Retainer</span></td><td style="font-weight:600;color:var(--sage-700)">+990 €</td></tr>
+          </tbody></table></div></div>
+          <div class="card"><div class="card-head"><div class="card-title" id="belegeExpTitle">Ausgaben</div></div><div class="tbl-wrap"><table><thead><tr><th id="belegeThDate2">Datum</th><th id="belegeThDesc2">Beschreibung</th><th id="belegeThAmt2">Betrag</th></tr></thead><tbody>
+            <tr><td>18.11.2026</td><td>Adobe Creative Cloud</td><td style="font-weight:600;color:var(--rose-600)">−66 €</td></tr>
+            <tr><td>14.11.2026</td><td><span id="belegeExpRow2Desc">Steuerberater</span> <span id="belegeExpRow2Month">Nov.</span></td><td style="font-weight:600;color:var(--rose-600)">−350 €</td></tr>
+            <tr><td>10.11.2026</td><td><span id="belegeExpRow3Desc">Homeoffice Anteil</span></td><td style="font-weight:600;color:var(--rose-600)">−480 €</td></tr>
+          </tbody></table></div></div>
+        </div>
+      </div>
+
+      <!-- USTVA -->
+      <div id="v-ustva" class="view">
+        <div class="sec-head"><div><div class="sec-title" id="ustvaTitle">UStVA &amp; EÜR</div><div class="sec-sub" id="ustvaElsterSub"><span id="ustvaElsterDirect">Direkte Übermittlung via ELSTER</span></div></div><button class="btn btn-dark" onclick="sendElster()">⤴ ELSTER</button></div>
+        <div class="tabs"><div class="tab on" onclick="switchTab(this,'t-ustva')">UStVA</div><div class="tab" onclick="switchTab(this,'t-eur')">EÜR</div></div>
+        <div id="t-ustva">
+          <div class="g2">
+            <div class="card"><div class="card-head"><div class="card-title" id="ustvaTaxCalcTitle">Steuerberechnung</div></div><div class="card-body"><table><tbody>
+              <tr><td style="color:var(--ink-500);font-size:var(--text-sm)" id="ustvaTaxable19">Umsätze 19%</td><td style="text-align:right;font-weight:600">10.479 €</td></tr>
+              <tr><td style="color:var(--ink-500);font-size:var(--text-sm)" id="ustvaVat19">USt. 19%</td><td style="text-align:right;font-weight:600">1.991,01 €</td></tr>
+              <tr><td style="color:var(--ink-500);font-size:var(--text-sm)"><span id="ustvaInputTax">Vorsteuer</span></td><td style="text-align:right;font-weight:600">−782,10 €</td></tr>
+              <tr style="border-top:2px solid var(--ink-200)"><td style="font-weight:700;padding-top:10px"><span id="ustvaTaxDue">Zahllast</span></td><td style="text-align:right;font-weight:700;color:var(--rose-600);padding-top:10px">1.208,91 €</td></tr>
+            </tbody></table></div></div>
+            <div class="card"><div class="card-head"><div class="card-title" id="ustvaElsterTitle">ELSTER-Übermittlung</div></div><div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+              <div class="fg"><label id="ustvaTaxNrLabel">Steuernummer</label><input value="123/456/78901"/></div>
+              <div class="fg"><label id="ustvaCertLabel">Zertifikat (.pfx)</label><input value="zertifikat_2026.pfx" readonly/></div>
+              <div class="alert alert-success" style="margin:0"><span>✓</span><div id="ustvaCertValid">Gültig bis 31.12.2027</div></div>
+              <button class="btn btn-dark" style="width:100%;justify-content:center" onclick="sendElster()" id="ustvaSubmitBtn">Jetzt übermitteln</button>
+            </div></div>
+          </div>
+        </div>
+        <div id="t-eur" style="display:none">
+          <div class="card"><div class="card-body"><table><tbody>
+            <tr><td style="color:var(--ink-500);font-size:var(--text-sm)" id="ustvaBizIncome">Betriebseinnahmen (netto)</td><td style="text-align:right;font-weight:600">48.200 €</td></tr>
+            <tr><td style="color:var(--ink-500);font-size:var(--text-sm)" id="ustvaBizExp">Betriebsausgaben</td><td style="text-align:right;font-weight:600">−18.420 €</td></tr>
+            <tr style="border-top:2px solid var(--ink-200)"><td style="font-weight:700;padding-top:10px" id="ustvaProfit">Gewinn (EÜR)</td><td style="text-align:right;font-weight:700;color:var(--sage-700);padding-top:10px">29.780 €</td></tr>
+          </tbody></table>
+          <button class="btn btn-outline btn-sm" style="margin-top:14px" onclick="toast('EÜR-PDF erstellt','sage')"><span id="ustvaExportPdf">PDF exportieren</span></button></div></div>
+        </div>
+      </div>
+
+      <!-- MITARBEITER -->
+      <div id="v-mitarbeiter" class="view">
+        <div class="sec-head"><div><div class="sec-title" id="empTitle">Mitarbeiter</div><div class="sec-sub" id="empSub">1–30 Mitarbeiter · Lohn · Dienstplan</div></div><button class="btn btn-dark" onclick="openModal('mEmp')" id="addEmpBtn">+ Mitarbeiter</button></div>
+        <div id="staffList"></div>
+      </div>
+
+      <!-- LOHNABRECHNUNG -->
+      <div id="v-lohn" class="view">
+        <div class="sec-head"><div><div class="sec-title" id="lohnTitle" id="payslipTitle">Lohnabrechnung</div><div class="sec-sub" id="lohnSub">Brutto → Netto automatisch berechnet</div></div><button class="btn btn-dark" onclick="openModal('mLohn')" id="createPayslipBtn">+ Abrechnung</button></div>
+        <div class="alert alert-info"><span>ℹ</span><div id="lohnInfo">Minijob (520 €), Midijob, Teilzeit und Vollzeit werden korrekt berechnet. Trinkgeld steuerfrei bis Freibetrag.</div></div>
+        <div class="g2">
+          <div>
+            <div class="payslip">
+              <div style="display:flex;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+                <div><div style="font-weight:700;font-size:var(--text-lg);letter-spacing:-.3px">Lohnabrechnung</div><div style="font-size:var(--text-xs);color:var(--ink-400);margin-top:2px">November 2026</div></div>
+                <div style="text-align:right"><div style="font-weight:600;font-size:var(--text-sm)">Musterfirma GmbH</div><div style="font-size:var(--text-xs);color:var(--ink-400)">Musterstraße 1, Berlin</div></div>
+              </div>
+              <div style="background:var(--ink-50);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:14px;font-size:var(--text-sm)"><strong>Anna Schmidt</strong> · Vollzeit · Steuerklasse I</div>
+              <div class="payslip-row"><span id="payslipGross">Bruttolohn</span><span style="font-weight:600">3.000,00 €</span></div>
+              <div class="payslip-row"><span id="payslipWageTax">Lohnsteuer (Kl. I)</span><span style="color:var(--rose-600)">−425,00 €</span></div>
+              <div class="payslip-row"><span id="payslipHealth">Krankenversicherung</span><span style="color:var(--rose-600)">−220,50 €</span></div>
+              <div class="payslip-row"><span id="payslipPension">Rentenversicherung</span><span style="color:var(--rose-600)">−279,00 €</span></div>
+              <div class="payslip-row"><span id="payslipUnemp">Arbeitslosenversicherung</span><span style="color:var(--rose-600)">−36,00 €</span></div>
+              <div class="payslip-row"><span id="payslipCare">Pflegeversicherung</span><span style="color:var(--rose-600)">−46,50 €</span></div>
+              <div class="payslip-row" style="border-top:1.5px solid var(--ink-900);margin-top:8px;padding-top:12px"><span style="font-weight:700" id="payslipNet">Nettolohn</span><span style="font-weight:700;font-size:var(--text-lg);color:var(--sage-700)">1.993,00 €</span></div>
+              <div style="margin-top:10px;font-size:var(--text-xs);color:var(--ink-400)" id="payslipEmpCost">AG-Anteil SV ca. 600 € → Gesamtkosten: 3.600 €</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-dark btn-sm" onclick="toast('PDF erstellt','sage')">PDF</button>
+              <button class="btn btn-outline btn-sm" onclick="toast('An Mitarbeiter gesendet','sage')" id="payslipSendBtn">An Mitarbeiter</button>
+              <button class="btn btn-outline btn-sm" onclick="toast('Gebucht','sage')" id="payslipBookBtn">Buchen</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title" id="calcPayslipTitle">Lohn berechnen</div></div>
+            <div class="card-body">
+              <div class="fg"><label id="calcEmpLabel">Mitarbeiter</label><select><option>Anna Schmidt (Vollzeit)</option><option>Klaus Weber (Minijob 520€)</option><option>Yusuf Demir (Teilzeit)</option></select></div>
+              <div class="fg"><label id="calcMonthLabel">Monat</label><select><option>November 2026</option><option>Oktober 2026</option></select></div>
+              <div class="fg"><label id="calcGrossLabel">Bruttolohn (€)</label><input type="number" value="3000" oninput="calcNet(this.value)"/></div>
+              <div class="fg"><label id="calcTaxClassLabel">Steuerklasse</label><select><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option></select></div>
+              <div class="fg"><label id="calcTipLabel">Trinkgeld (€, steuerfrei)</label><input type="number" placeholder="0"/></div>
+              <div style="background:var(--ink-50);border-radius:var(--r-sm);padding:12px;font-size:var(--text-sm)">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span id="calcNetLabel">Netto ca.</span><span style="font-weight:700;color:var(--sage-700)" id="netDisp">1.993 €</span></div>
+                <div style="display:flex;justify-content:space-between"><span id="calcTotalLabel">Gesamtkosten AG</span><span style="font-weight:700" id="totDisp">3.600 €</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KASSE -->
+      <div id="v-kasse" class="view">
+        <div class="sec-head"><div><div class="sec-title" id="kasseTitle">Kasse</div><div class="sec-sub" id="kasseTseSub">TSE-konform · §146a AO · Kassensicherungsverordnung</div></div><div style="display:flex;align-items:center;gap:8px"><span class="badge b-green">TSE aktiv</span><button class="btn btn-outline btn-sm" onclick="toast('Kassenbuch exportiert','sage')" id="kassebookBtn">Kassenbuch</button></div></div>
+        <div class="kasse-layout">
+          <div>
+            <div class="card">
+              <div class="card-head"><div class="card-title">Leistungen</div></div>
+              <div class="card-body"><div class="kasse-items-grid" id="kasseGrid"></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="bon">
+              <div style="text-align:center;font-weight:700;font-size:var(--text-md);letter-spacing:-.2px;margin-bottom:2px">Bon</div>
+              <div style="text-align:center;font-size:var(--text-xs);color:var(--ink-400);margin-bottom:14px" id="bonDate"></div>
+              <div class="bon-items" id="bonItems"><div style="color:var(--ink-300);font-size:var(--text-xs);text-align:center;padding:20px 0">Artikel antippen</div></div>
+              <div class="bon-total" id="bonTotal"><span>Gesamt</span><span>0,00 €</span></div>
+              <div style="margin-top:14px;display:flex;flex-direction:column;gap:7px">
+                <button class="btn btn-sage" style="width:100%;justify-content:center" onclick="checkout()">Bezahlen</button>
+                <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="clearBon()">Abbrechen</button>
+              </div>
+              <div style="margin-top:12px;font-size:9px;color:var(--ink-300);text-align:center;line-height:1.6">TSE-gesichert · GoBD-konform · KassenSichV</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VERTRAEGE -->
+      <div id="v-vertraege" class="view">
+        <div class="sec-head"><div><div class="sec-title" id="vertraegeTitle">Verträge</div><div class="sec-sub">Fristenüberwachung · digitale Unterschrift</div></div><button class="btn btn-dark" onclick="openModal('mVt')">+ <span>Vertrag</span></button></div>
+        <div class="alert alert-warn"><span>⚠</span><div>„Webseitenpflege GmbH" läuft in <strong>14 Tagen</strong> ab. <span style="cursor:pointer;font-weight:600;text-decoration:underline" onclick="toast('Verlängerung gesendet','sage')">Verlängern</span></div></div>
+        <div id="contractList"></div>
+      </div>
+
+      <!-- STEUERBERATER -->
+      <div id="v-stb" class="view">
+        <div class="sec-head"><div><div class="sec-title" id="stbTitle">Steuerberater-Portal</div><div class="sec-sub">Direktzugriff — keine E-Mail-Anhänge mehr</div></div><button class="btn btn-dark" onclick="toast('Einladung gesendet','sage')" id="stbInviteBtn">Einladen</button></div>
+        <div class="alert alert-info"><span>🔒</span><div>Der Steuerberater sieht ausschließlich Ihre Daten — niemals Daten anderer Mandanten. Vollständige Datentrennung.</div></div>
+        <div class="g2" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-head"><div class="card-title" id="stbConnectedFirm">Verbundene Kanzlei</div></div>
+            <div class="card-body">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+                <div style="width:40px;height:40px;background:var(--ink-100);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:18px">👨‍💼</div>
+                <div><div style="font-weight:600;font-size:var(--text-sm)">Steuerkanzlei Mayer &amp; Partner</div><div style="font-size:var(--text-xs);color:var(--ink-400)">mayer@kanzlei-mayer.de</div></div>
+                <span class="badge b-green" style="margin-left:auto">Aktiv</span>
+              </div>
+              <div class="alert alert-success" style="margin:0;font-size:var(--text-xs)"><span>✓</span><div>Zugriff nur auf: Belege, Buchungen, Exporte</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title"><span id="stbOpenApprovals">Offene Freigaben</span></div></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+              <div style="border:1.5px solid var(--amber-100);background:var(--amber-100);border-radius:var(--r-sm);padding:12px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-weight:600;font-size:var(--text-sm)">UStVA Oktober 2026</span><span class="badge b-amber">Prüfen</span></div>
+                <div style="font-size:var(--text-xs);color:var(--ink-600);margin-bottom:8px">1.208,91 € · Fällig: 10.11.2026</div>
+                <div style="display:flex;gap:7px">
+                  <button class="btn btn-sage btn-xs" onclick="toast('UStVA freigegeben','sage')">Freigeben</button>
+                  <button class="btn btn-outline btn-xs" onclick="toast('Kommentar gesendet','')">Kommentar</button>
+                </div>
+              </div>
+              <div style="border:1.5px solid var(--ink-100);border-radius:var(--r-sm);padding:12px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-weight:600;font-size:var(--text-sm)">Jahresabschluss EÜR 2025</span><span class="badge b-amber">Prüfen</span></div>
+                <div style="font-size:var(--text-xs);color:var(--ink-600);margin-bottom:8px">29.780 € Gewinn</div>
+                <div style="display:flex;gap:7px">
+                  <button class="btn btn-sage btn-xs" onclick="toast('EÜR freigegeben','sage')">Freigeben</button>
+                  <button class="btn btn-outline btn-xs" onclick="toast('Kommentar gesendet','')">Kommentar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">KI-Vorkontierung</div><span class="badge b-ink">Spart 80 % Zeit</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Beleg</th><th>Beschreibung</th><th>Betrag</th><th>KI-Konto</th><th>%</th><th></th></tr></thead><tbody>
+            <tr><td style="font-family:monospace;font-size:11px;color:var(--ink-500)">BEL-089</td><td style="font-size:var(--text-sm)">Adobe CC Nov.</td><td style="font-size:var(--text-sm)">66,00 €</td><td><span class="badge b-blue">4980 Software</span></td><td style="font-weight:600;color:var(--sage-700);font-size:var(--text-sm)">98 %</td><td><button class="btn btn-sage btn-xs" onclick="toast('Bestätigt','sage')">✓</button></td></tr>
+            <tr><td style="font-family:monospace;font-size:11px;color:var(--ink-500)">BEL-088</td><td style="font-size:var(--text-sm)">Homeoffice Nov.</td><td style="font-size:var(--text-sm)">480,00 €</td><td><span class="badge b-blue">4594 Homeoffice</span></td><td style="font-weight:600;color:var(--sage-700);font-size:var(--text-sm)">94 %</td><td><button class="btn btn-sage btn-xs" onclick="toast('Bestätigt','sage')">✓</button></td></tr>
+            <tr><td style="font-family:monospace;font-size:11px;color:var(--ink-500)">BEL-087</td><td style="font-size:var(--text-sm)"><span>Restaurant Bewirtung</span></td><td style="font-size:var(--text-sm)">124,00 €</td><td><span class="badge b-amber">4650 Bewirtung?</span></td><td style="font-weight:600;color:var(--amber-600);font-size:var(--text-sm)">71 %</td><td style="display:flex;gap:5px;padding:11px 16px"><button class="btn btn-sage btn-xs" onclick="toast('Bestätigt','sage')">✓</button><button class="btn btn-outline btn-xs" onclick="toast('Geändert','')">✎</button></td></tr>
+          </tbody></table></div>
+          <div style="padding:10px 16px;border-top:1px solid var(--ink-100);display:flex;gap:8px">
+            <button class="btn btn-sage btn-sm" onclick="toast('Alle bestätigt','sage')"><span id="stbConfirmAll">Alle bestätigen</span></button>
+            <button class="btn btn-outline btn-sm" onclick="toast('DATEV-Export gestartet','')"><span id="stbDatevExport">DATEV exportieren</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTEGRATIONEN -->
+      <div id="v-integrationen" class="view">
+        <div class="sec-head"><div><div class="sec-title" id="intTitle">DATEV &amp; ELSTER</div><div class="sec-sub">Einmalig verbinden — danach automatisch</div></div></div>
+        <div class="alert alert-info"><span>ℹ</span><div>Nach einmaliger Verbindung werden Buchungsdaten automatisch an die Steuerkanzlei übertragen. Kein manueller Export mehr nötig.</div></div>
+        <div class="g2" style="margin-bottom:20px">
+          <div class="int-card connected" onclick="toggleInt('datev')">
+            <div class="int-name" style="color:#004A97">DATEV</div>
+            <div class="int-desc">Buchungsdaten, Belege und Rechnungen direkt in die Steuerkanzlei — in Echtzeit.</div>
+            <div class="int-status" id="datevSt" style="color:var(--sage-700)">✓ Verbunden · Export heute 09:12</div>
+          </div>
+          <div class="int-card connected" onclick="toggleInt('elster')">
+            <div class="int-name" style="color:#003399">ELSTER</div>
+            <div class="int-desc">UStVA, EÜR und Steuererklärung direkt ans Finanzamt mit Zertifikat (.pfx).</div>
+            <div class="int-status" id="elsterSt" style="color:var(--sage-700)">✓ Zertifikat gültig bis 31.12.2027</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><span id="intTransferLog">Übertragungsprotokoll</span></div></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Datum</th><th>Typ</th><th>Inhalt</th><th>Ziel</th><th>Status</th></tr></thead><tbody>
+            <tr><td style="font-size:var(--text-xs);color:var(--ink-400)">22.11.2026 09:12</td><td style="font-size:var(--text-sm)"><span>Buchungsdaten</span></td><td style="font-size:var(--text-sm)">Okt. 2026 (47 Belege)</td><td style="font-size:var(--text-sm)">Kanzlei Mayer</td><td><span class="badge b-green">Übertragen</span></td></tr>
+            <tr><td style="font-size:var(--text-xs);color:var(--ink-400)">10.10.2026 14:33</td><td style="font-size:var(--text-sm)">UStVA</td><td style="font-size:var(--text-sm)">September 2026</td><td style="font-size:var(--text-sm)">Finanzamt ELSTER</td><td><span class="badge b-green">Bestätigt</span></td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ROLLEN -->
+      <div id="v-rollen" class="view">
+        <div class="sec-head"><div><div class="sec-title" id="rollenTitle">Rollen &amp; Zugriffsrechte</div><div class="sec-sub">Jeder Nutzer sieht nur, was er darf</div></div></div>
+        <div class="g2">
+          <div>
+            <div class="card" style="margin-bottom:12px"><div class="card-head"><div class="card-title">👑 <span>Inhaber</span></div><span class="badge b-rose">Voller Zugriff</span></div><div class="card-body" style="font-size:var(--text-sm);display:flex;flex-direction:column;gap:7px"><div>✓ Alle Daten, alle Module</div><div>✓ Mitarbeiter hinzufügen</div><div>✓ Steuerberater einladen</div><div>✓ Rollen verwalten</div></div></div>
+            <div class="card"><div class="card-head"><div class="card-title">👤 <span>Mitarbeiter</span></div><span class="badge b-amber">Eingeschränkt</span></div><div class="card-body" style="font-size:var(--text-sm);display:flex;flex-direction:column;gap:7px"><div>✓ Eigener Dienstplan</div><div>✓ Eigene Lohnabrechnung</div><div>✓ Kassenzugriff (wenn erlaubt)</div><div style="color:var(--ink-400)">✗ Keine Finanzdaten</div><div style="color:var(--ink-400)">✗ Keine anderen Mitarbeiter</div></div></div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:12px"><div class="card-head"><div class="card-title">📊 <span>Steuerberater</span></div><span class="badge b-ink">Nur-Lesen</span></div><div class="card-body" style="font-size:var(--text-sm);display:flex;flex-direction:column;gap:7px"><div>✓ Buchungen &amp; Belege</div><div>✓ DATEV-Export</div><div>✓ UStVA freigeben</div><div>✓ KI-Vorkontierung prüfen</div><div style="color:var(--ink-400)">✗ Keine Mitarbeiter-Daten</div><div style="color:var(--ink-400)">✗ Keine anderen Mandanten</div></div></div>
+            <div class="card"><div class="card-head"><div class="card-title">📋 <span>Buchhalter</span></div><span class="badge b-blue">Buchhaltung</span></div><div class="card-body" style="font-size:var(--text-sm);display:flex;flex-direction:column;gap:7px"><div>✓ Belege &amp; Buchungen</div><div>✓ Rechnungen einsehen</div><div>✓ UStVA vorbereiten</div><div style="color:var(--ink-400)">✗ Keine Mitarbeiter-Daten</div><div style="color:var(--ink-400)">✗ Keine Rollenverwaltung</div></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ═══ MODALS ═══ -->
+<div class="modal-bg" id="mInv">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="mInvTitle">Neue E-Rechnung</div><button class="modal-close" onclick="closeModal('mInv')">×</button></div>
+    <div class="modal-body">
+      <div class="r2"><div class="fg"><label id="mInvCustLabel">Kunde</label><input id="i-k" placeholder="Firma GmbH"/></div><div class="fg"><label>Datum</label><input type="date" id="i-d"/></div></div>
+      <div class="fg"><label id="mInvSvcLabel">Leistung</label><input id="i-l" placeholder="z.B. Webdesign Projekt"/></div>
+      <div class="r2"><div class="fg"><label id="mInvAmtLabel">Nettobetrag (€)</label><input type="number" id="i-b" placeholder="1000"/></div><div class="fg"><label>MwSt.</label><select id="i-m"><option value="19">19 %</option><option value="7">7 %</option><option value="0">0 % (Kleinunternehmer)</option></select></div></div>
+      <div class="r2"><div class="fg"><label>Format</label><select id="i-f"><option>XRechnung</option><option>ZUGFeRD</option></select></div><div class="fg"><label id="mInvDaysLabel">Zahlungsziel (Tage)</label><input type="number" id="i-z" value="14"/></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('mInv')">Abbrechen</button><button class="btn btn-dark" onclick="createInv()" id="mInvSubmitBtn">Erstellen</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="mEmp">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">Mitarbeiter anlegen</div><button class="modal-close" onclick="closeModal('mEmp')">×</button></div>
+    <div class="modal-body">
+      <div class="r2"><div class="fg"><label>Vorname</label><input id="e-v" placeholder="Anna"/></div><div class="fg"><label>Nachname</label><input id="e-n" placeholder="Schmidt"/></div></div>
+      <div class="r2"><div class="fg"><label>Beschäftigung</label><select id="e-t"><option>Vollzeit</option><option>Teilzeit</option><option>Minijob (520 €)</option></select></div><div class="fg"><label>Steuerklasse</label><select id="e-sk"><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option></select></div></div>
+      <div class="r2"><div class="fg"><label>Bruttolohn (€)</label><input type="number" id="e-g" placeholder="2500"/></div><div class="fg"><label>Eintrittsdatum</label><input type="date" id="e-s"/></div></div>
+      <div class="fg"><label>IBAN</label><input id="e-i" placeholder="DE12 3456 7890 1234 5678 90"/></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('mEmp')">Abbrechen</button><button class="btn btn-dark" onclick="createEmp()">Speichern</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="mVt">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">Neuer Vertrag</div><button class="modal-close" onclick="closeModal('mVt')">×</button></div>
+    <div class="modal-body">
+      <div class="r2"><div class="fg"><label>Vertragspartner</label><input id="v-p" placeholder="Firma / Name"/></div><div class="fg"><label>Typ</label><select id="v-t"><option>Dienstleistungsvertrag</option><option>Freelancer-Rahmenvertrag</option><option>Wartungsvertrag</option><option>NDA</option></select></div></div>
+      <div class="r2"><div class="fg"><label>Beginn</label><input type="date" id="v-s"/></div><div class="fg"><label>Ende</label><input type="date" id="v-e"/></div></div>
+      <div class="r2"><div class="fg"><label>Monatswert (€)</label><input type="number" id="v-w" placeholder="500"/></div><div class="fg"><label>Kündigungsfrist</label><select><option>4 Wochen</option><option>1 Monat</option><option>3 Monate</option></select></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('mVt')">Abbrechen</button><button class="btn btn-dark" onclick="createVt()">Anlegen</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="mLohn">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">Lohnabrechnung</div><button class="modal-close" onclick="closeModal('mLohn')">×</button></div>
+    <div class="modal-body">
+      <div class="fg"><label>Mitarbeiter</label><select><option>Anna Schmidt (Vollzeit, 3.000 €)</option><option>Klaus Weber (Minijob, 520 €)</option><option>Yusuf Demir (Teilzeit, 1.800 €)</option></select></div>
+      <div class="r2"><div class="fg"><label>Monat</label><select><option>November 2026</option><option>Oktober 2026</option></select></div><div class="fg"><label>Stunden</label><input type="number" placeholder="160"/></div></div>
+      <div class="fg"><label>Trinkgeld (€)</label><input type="number" placeholder="0"/></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('mLohn')">Abbrechen</button><button class="btn btn-dark" onclick="closeModal('mLohn');toast('Lohnabrechnung erstellt','sage')">Erstellen</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   TRANSLATIONS
+═══════════════════════════════════════ */
+const LANGS = {
+  de:{flag:'🇩🇪',name:'Deutsch'},
+  en:{flag:'🇬🇧',name:'English'},
+  ar:{flag:'AR',name:'العربية'},
+  tr:{flag:'🇹🇷',name:'Türkçe'},
+  it:{flag:'🇮🇹',name:'Italiano'},
+  ru:{flag:'🇷🇺',name:'Русский'},
+};
+const T = {
+  de:{
+    login_title:'Anmelden',ustva_title:'UStVA & EÜR',transferred:'Übertragen',release:'Freigeben',confirmed:'Bestätigt',content_col:'Inhalt',transfer_data:'Buchungsdaten',transfer_log:'Übertragungsprotokoll',confirm_all:'Alle bestätigen',invite:'Einladen',connected_firm2:'Verbundene Kanzlei',review:'Prüfen',comment:'Kommentar',demo_restaurant_bew:'Restaurant Bewirtung',open_approvals:'Offene Freigaben',datev_export:'DATEV exportieren',export_pdf:'PDF exportieren',submit_now:'Jetzt übermitteln',tax_number:'Steuernummer',tax_liability:'Zahllast',input_tax:'Vorsteuer',tax_calc:'Steuerberechnung',elster_direct:'Direkte Übermittlung via ELSTER',integrations:'DATEV & ELSTER',sec_overview:'Übersicht',sec_accounting:'Buchhaltung',sec_operations:'Betrieb',sec_advisor:'Steuerberater',sec_settings:'Einstellungen',month_nov:'Nov.',month_oct:'Okt.',month_dec:'Dez.',kasse_consulting:'Beratungsstunde',kasse_design:'Design-Paket',kasse_workshop:'Workshop',kasse_haircut:'Haarschnitt',kasse_color:'Färben',kasse_styling:'Styling',kasse_shave:'Rasur',kasse_product:'Produkt',kasse_daily:'Tagesgericht',kasse_pizza:'Pizza',kasse_pasta:'Pasta',kasse_drink:'Getränk',kasse_dessert:'Dessert',kasse_item_a:'Artikel A',kasse_item_b:'Artikel B',kasse_offer:'Angebot',kasse_premium:'Premium',kasse_product_a:'Produkt A',kasse_service_b:'Service B',kasse_license:'Lizenz',ustva_alert:'UStVA Q3 fällig am 10. Oktober 2026',has_account:'Bereits ein Konto?',register_sub:'Konto erstellen',passwords_no_match:'Passwörter stimmen nicht überein',login_sub:'Wählen Sie Ihre Rolle und melden Sie sich an',with_google:'Mit Google fortfahren',with_apple:'Mit Apple fortfahren',or_continue:'Oder weiter mit',sign_in:'Anmelden',sign_up:'Registrieren',no_account:'Kein Konto?',confirm_password:'Passwort bestätigen',register_btn:'Konto erstellen',
+    login_left_sub:'GoBD-konform, XRechnung & ZUGFeRD, DATEV & ELSTER — alles in einer App.',
+    role_inhaber:'Inhaber',role_inhaber_d:'Voller Zugriff',
+    role_emp:'Mitarbeiter',role_emp_d:'Eingeschränkt',
+    role_stb:'Steuerberater',role_stb_d:'Nur Buchhaltung',
+    role_buch:'Buchhalter',role_buch_d:'Belege & Konten',
+    email:'E-Mail',password:'Passwort',login_btn:'Anmelden',
+    branch_title:'Welche Branche?',branch_sub:'Wir passen die App genau auf Ihren Betrieb an',
+    br_f:'Freelancer',br_f_h:'IT · Kreativ · Beratung',
+    br_s:'Friseur',br_s_h:'Salon · Studio',
+    br_r:'Restaurant',br_r_h:'Café · Lieferdienst',
+    br_e:'Einzelhandel',br_e_h:'Laden · Shop',
+    br_k:'KMU / GmbH',br_k_h:'Firma · Team',
+    continue:'Weiter',compliant:'DE-konform 2026',logout:'Abmelden',
+    new_inv:'Rechnung',deadline:'Frist:',prepare:'Jetzt vorbereiten',
+    recent_inv:'Letzte Rechnungen',all:'Alle',tax_check:'Steuer-Check',
+    ch1:'E-Rechnungen empfangsbereit',ch2:'GoBD-konforme Archivierung',ch3:'UStVA Oktober fällig',ch4:'DATEV-Export bereit',
+    contract_deadlines:'Vertrags-Fristen',invoices:'Rechnungen',
+    erechnung_note:'Seit 1. Jan. 2025: B2B-Rechnungen als XRechnung oder ZUGFeRD pflicht.',
+    receipts:'Belege & Buchungen',gobd_note:'GoBD-konform · 8 Jahre unveränderbar',
+    upload:'Hochladen',income:'Einnahmen',expenses:'Ausgaben',
+    elster_sub:'Direkte Übermittlung via ELSTER',tax_calc:'Steuerberechnung',
+    taxable19:'Umsätze 19%',vat19:'USt. 19%',input_tax:'Vorsteuer',tax_due:'Zahllast',
+    elster_trans:'ELSTER-Übermittlung',tax_nr:'Steuernummer',elster_cert:'Zertifikat (.pfx)',
+    cert_valid:'Gültig bis 31.12.2027',send_elster:'Jetzt übermitteln',
+    biz_income:'Betriebseinnahmen (netto)',biz_expenses:'Betriebsausgaben',profit:'Gewinn (EÜR)',
+    employees:'Mitarbeiter',emp_sub:'1–30 Mitarbeiter · Lohn · Dienstplan',add_emp:'+ Mitarbeiter',
+    payroll:'Lohnabrechnung',payroll_sub:'Brutto → Netto automatisch',create_payslip:'+ Abrechnung',
+    payroll_info:'Minijob, Midijob, Teilzeit und Vollzeit korrekt berechnet.',
+    payslip_title:'Lohnabrechnung',gross:'Bruttolohn',wage_tax:'Lohnsteuer',health_ins:'Krankenversicherung',
+    pension:'Rentenversicherung',unemployment:'Arbeitslosenversicherung',care_ins:'Pflegeversicherung',
+    net_salary:'Nettolohn',employer_cost:'AG-Anteil SV ca. 600 € → Gesamtkosten: 3.600 €',
+    calc_payroll:'Lohn berechnen',employee:'Mitarbeiter',month:'Monat',tax_class:'Steuerklasse',
+    tip:'Trinkgeld (€, steuerfrei)',net_approx:'Netto ca.',total_cost:'Gesamtkosten AG',
+    cash_register:'Kasse',tse_sub:'TSE-konform · §146a AO',cashbook:'Kassenbuch',
+    products:'Leistungen',receipt:'Bon',tap_items:'Artikel antippen',
+    total:'Gesamt',pay:'Bezahlen',cancel:'Abbrechen',
+    contracts:'Verträge',contract_sub:'Fristenüberwachung · digitale Unterschrift',new_contract:'Vertrag',
+    contract_warn:'Vertrag läuft bald ab. ',extend:'Verlängern',
+    stb_portal:'Steuerberater-Portal',stb_sub:'Direktzugriff — keine E-Mail-Anhänge mehr',invite_stb:'Einladen',
+    stb_note:'Steuerberater sieht ausschließlich Ihre Daten.',
+    connected_firm:'Verbundene Kanzlei',stb_access:'Zugriff nur auf: Belege, Buchungen, Exporte',
+    approvals:'Offene Freigaben',review:'Prüfen',approve:'Freigeben',annual_eur:'Jahresabschluss EÜR',
+    preaccounting:'KI-Vorkontierung',saves_time:'Spart 80 % Zeit',
+    col_receipt:'Beleg',col_desc:'Beschreibung',col_amount:'Betrag',col_account:'KI-Konto',
+    confirm_all:'Alle bestätigen',
+    int_sub:'Einmalig verbinden — danach automatisch',
+    int_info:'Buchungsdaten werden automatisch übertragen — kein manueller Export.',
+    datev_desc:'Buchungsdaten direkt in die Steuerkanzlei.',elster_desc:'UStVA und EÜR direkt ans Finanzamt.',
+    transfer_log:'Übertragungsprotokoll',col_date:'Datum',col_nr:'Nr.',col_customer:'Kunde',
+    transferred:'Übertragen',confirmed:'Bestätigt',
+    roles:'Rollen & Zugriffsrechte',roles_sub:'Jeder Nutzer sieht nur, was er darf',
+    full_access:'Voller Zugriff',limited:'Eingeschränkt',read_only:'Nur-Lesen',
+    new_inv_title:'Neue E-Rechnung',customer:'Kunde',service:'Leistung',net_amount:'Nettobetrag (€)',
+    vat:'MwSt.',payment_days:'Zahlungsziel (Tage)',create:'Erstellen',
+    add_emp_title:'Mitarbeiter anlegen',first_name:'Vorname',last_name:'Nachname',
+    emp_type:'Beschäftigung',fulltime:'Vollzeit',parttime:'Teilzeit',minijob:'Minijob (520 €)',
+    start_date:'Eintrittsdatum',save:'Speichern',
+    new_contract_title:'Neuer Vertrag',partner:'Vertragspartner',contract_type:'Typ',
+    start:'Beginn',end:'Ende',monthly_val:'Monatswert (€)',notice:'Kündigungsfrist',
+    create_payslip_title:'Lohnabrechnung',hours:'Stunden',
+    all_st:'Alle',paid:'Bezahlt',open:'Offen',overdue:'Überfällig',search:'Suche…',
+    send_emp:'An Mitarbeiter',book:'Buchen',
+  },
+  en:{
+    login_title:'Sign in',ustva_title:'VAT Return & P&L',transferred:'Transferred',release:'Approve',confirmed:'Confirmed',content_col:'Content',transfer_data:'Booking Data',transfer_log:'Transfer Log',confirm_all:'Confirm All',invite:'Invite',connected_firm2:'Connected Firm',review:'Review',comment:'Comment',demo_restaurant_bew:'Restaurant Entertainment',open_approvals:'Pending Approvals',datev_export:'Export DATEV',export_pdf:'Export PDF',submit_now:'Submit Now',tax_number:'Tax Number',tax_liability:'Tax Liability',input_tax:'Input Tax',tax_calc:'Tax Calculation',elster_direct:'Direct submission via ELSTER',integrations:'DATEV & ELSTER',sec_overview:'Overview',sec_accounting:'Accounting',sec_operations:'Operations',sec_advisor:'Tax Advisor',sec_settings:'Settings',month_nov:'Nov.',month_oct:'Oct.',month_dec:'Dec.',kasse_consulting:'Consulting Hour',kasse_design:'Design Package',kasse_workshop:'Workshop',kasse_haircut:'Haircut',kasse_color:'Coloring',kasse_styling:'Styling',kasse_shave:'Shave',kasse_product:'Product',kasse_daily:'Daily Special',kasse_pizza:'Pizza',kasse_pasta:'Pasta',kasse_drink:'Drink',kasse_dessert:'Dessert',kasse_item_a:'Item A',kasse_item_b:'Item B',kasse_offer:'Offer',kasse_premium:'Premium',kasse_product_a:'Product A',kasse_service_b:'Service B',kasse_license:'License',ustva_alert:'VAT return Q3 due on 10 October 2026',open_receivables:'Open receivables',expires_soon:'expiring',have_account:'Already have an account?',register_sub:'Create account',login_sub:'Select your role and sign in',
+    login_left_sub:'GoBD-compliant, XRechnung & ZUGFeRD, DATEV & ELSTER — all in one app.',
+    role_inhaber:'Owner',role_inhaber_d:'Full access',
+    role_emp:'Employee',role_emp_d:'Limited',
+    role_stb:'Tax Advisor',role_stb_d:'Bookkeeping only',
+    role_buch:'Accountant',role_buch_d:'Receipts & accounts',
+    email:'Email',password:'Password',login_btn:'Sign in',
+    branch_title:'Which industry?',branch_sub:'We tailor the app to your business',
+    br_f:'Freelancer',br_f_h:'IT · Creative · Consulting',
+    br_s:'Hair Salon',br_s_h:'Salon · Studio',
+    br_r:'Restaurant',br_r_h:'Café · Delivery',
+    br_e:'Retail',br_e_h:'Shop · Store',
+    br_k:'SME / GmbH',br_k_h:'Company · Team',
+    continue:'Continue',compliant:'DE-Compliant 2026',logout:'Sign out',
+    new_inv:'Invoice',deadline:'Deadline:',prepare:'Prepare now',
+    recent_inv:'Recent Invoices',all:'All',tax_check:'Tax Checklist',
+    ch1:'E-invoices ready to receive',ch2:'GoBD-compliant archiving',ch3:'VAT return October due',ch4:'DATEV export ready',
+    contract_deadlines:'Contract Deadlines',invoices:'Invoices',
+    erechnung_note:'Since Jan 1 2025: B2B invoices must be XRechnung or ZUGFeRD format.',
+    receipts:'Receipts & Bookings',gobd_note:'GoBD-compliant · 8 years immutable',
+    upload:'Upload',income:'Income',expenses:'Expenses',
+    elster_sub:'Direct submission via ELSTER',tax_calc:'Tax Calculation',
+    taxable19:'Taxable sales 19%',vat19:'VAT 19%',input_tax:'Input tax',tax_due:'Tax payable',
+    elster_trans:'ELSTER Submission',tax_nr:'Tax number',elster_cert:'Certificate (.pfx)',
+    cert_valid:'Valid until 31.12.2027',send_elster:'Submit now',
+    biz_income:'Business income (net)',biz_expenses:'Business expenses',profit:'Profit (EÜR)',
+    employees:'Employees',emp_sub:'1–30 Employees · Payroll · Schedule',add_emp:'+ Employee',
+    payroll:'Payroll',payroll_sub:'Gross → Net automatically',create_payslip:'+ Payslip',
+    payroll_info:'Mini-job, part-time and full-time automatically calculated.',
+    payslip_title:'Payslip',gross:'Gross salary',wage_tax:'Income tax',health_ins:'Health insurance',
+    pension:'Pension insurance',unemployment:'Unemployment insurance',care_ins:'Care insurance',
+    net_salary:'Net salary',employer_cost:'Employer social contribution ~600 € → Total: 3,600 €',
+    calc_payroll:'Calculate salary',employee:'Employee',month:'Month',tax_class:'Tax class',
+    tip:'Tip (€, tax-free)',net_approx:'Net approx.',total_cost:'Total employer cost',
+    cash_register:'Cash Register',tse_sub:'TSE-compliant · §146a AO',cashbook:'Cash book',
+    products:'Services',receipt:'Receipt',tap_items:'Tap to add items',
+    total:'Total',pay:'Pay',cancel:'Cancel',
+    contracts:'Contracts',contract_sub:'Deadline monitoring · digital signature',new_contract:'Contract',
+    contract_warn:'Contract expiring soon. ',extend:'Extend',
+    stb_portal:'Tax Advisor Portal',stb_sub:'Direct access — no email attachments',invite_stb:'Invite',
+    stb_note:'Tax advisor sees only your data — never other clients.',
+    connected_firm:'Connected Firm',stb_access:'Access only: receipts, bookings, exports',
+    approvals:'Pending Approvals',review:'Review',approve:'Approve',annual_eur:'Annual EÜR',
+    preaccounting:'AI Pre-accounting',saves_time:'Saves 80 % time',
+    col_receipt:'Receipt',col_desc:'Description',col_amount:'Amount',col_account:'AI Account',
+    confirm_all:'Confirm all',
+    int_sub:'Connect once — then automatic',
+    int_info:'Booking data transmitted automatically — no manual export needed.',
+    datev_desc:'Booking data directly to the tax firm.',elster_desc:'VAT return and EÜR direct to tax office.',
+    transfer_log:'Transfer Log',col_date:'Date',col_nr:'No.',col_customer:'Customer',
+    transferred:'Transferred',confirmed:'Confirmed',
+    roles:'Roles & Permissions',roles_sub:'Everyone sees only what they are allowed',
+    full_access:'Full access',limited:'Limited',read_only:'Read only',
+    new_inv_title:'New E-Invoice',customer:'Customer',service:'Service',net_amount:'Net amount (€)',
+    vat:'VAT',payment_days:'Payment terms (days)',create:'Create',
+    add_emp_title:'Add Employee',first_name:'First name',last_name:'Last name',
+    emp_type:'Employment type',fulltime:'Full-time',parttime:'Part-time',minijob:'Mini-job (520 €)',
+    start_date:'Start date',save:'Save',
+    new_contract_title:'New Contract',partner:'Contract partner',contract_type:'Type',
+    start:'Start',end:'End',monthly_val:'Monthly value (€)',notice:'Notice period',
+    create_payslip_title:'Create Payslip',hours:'Hours',
+    all_st:'All',paid:'Paid',open:'Open',overdue:'Overdue',search:'Search…',
+    send_emp:'Send to employee',book:'Book',
+    has_account:'Already have an account?',passwords_no_match:'Passwords do not match',with_google:'Continue with Google',with_apple:'Continue with Apple',or_continue:'Or continue with',sign_in:'Sign in',sign_up:'Sign up',no_account:'No account?',confirm_password:'Confirm password',register_btn:'Create account',
+  },
+  ar:{
+    login_title:'تسجيل الدخول',ustva_title:'الإقرار الضريبي والأرباح',transferred:'تم النقل',release:'الموافقة',confirmed:'مؤكد',content_col:'المحتوى',transfer_data:'بيانات الحجز',transfer_log:'سجل النقل',confirm_all:'تأكيد الكل',invite:'دعوة',connected_firm2:'المكتب المرتبط',review:'مراجعة',comment:'تعليق',demo_restaurant_bew:'ترفيه مطعم',open_approvals:'موافقات معلقة',datev_export:'تصدير DATEV',export_pdf:'تصدير PDF',submit_now:'إرسال الآن',tax_number:'الرقم الضريبي',tax_liability:'الالتزام الضريبي',input_tax:'ضريبة المدخلات',tax_calc:'احتساب الضريبة',elster_direct:'إرسال مباشر عبر ELSTER',integrations:'DATEV & ELSTER',sec_overview:'نظرة عامة',sec_accounting:'محاسبة',sec_operations:'العمليات',sec_advisor:'المستشار الضريبي',sec_settings:'الإعدادات',month_nov:'نوف.',month_oct:'أكت.',month_dec:'ديس.',kasse_consulting:'ساعة استشارة',kasse_design:'حزمة تصميم',kasse_workshop:'ورشة عمل',kasse_haircut:'قصة شعر',kasse_color:'صباغة',kasse_styling:'تصفيف',kasse_shave:'حلاقة',kasse_product:'منتج',kasse_daily:'طبق اليوم',kasse_pizza:'بيتزا',kasse_pasta:'باستا',kasse_drink:'مشروب',kasse_dessert:'حلوى',kasse_item_a:'منتج أ',kasse_item_b:'منتج ب',kasse_offer:'عرض',kasse_premium:'مميز',kasse_product_a:'منتج أ',kasse_service_b:'خدمة ب',kasse_license:'ترخيص',ustva_alert:'إقرار ضريبة Q3 مستحق في 10 أكتوبر 2026',open_receivables:'المستحقات المفتوحة',expires_soon:'ينتهي قريباً',have_account:'لديك حساب بالفعل؟',has_account:'لديك حساب بالفعل؟',register_sub:'إنشاء حساب',sign_in:'تسجيل الدخول',sign_up:'إنشاء حساب',with_google:'المتابعة مع جوجل',with_apple:'المتابعة مع آبل',or_continue:'أو المتابعة بـ',passwords_no_match:'كلمات المرور غير متطابقة',no_account:'ليس لديك حساب؟',confirm_password:'تأكيد كلمة المرور',login_sub:'اختر دورك وسجّل دخولك',
+    login_left_sub:'متوافق مع GoBD، XRechnung وZUGFeRD، DATEV وELSTER — كل شيء في تطبيق واحد.',
+    role_inhaber:'المالك',role_inhaber_d:'وصول كامل',
+    role_emp:'موظف',role_emp_d:'محدود',
+    role_stb:'مستشار ضريبي',role_stb_d:'محاسبة فقط',
+    role_buch:'محاسب',role_buch_d:'إيصالات وحسابات',
+    email:'البريد الإلكتروني',password:'كلمة المرور',login_btn:'دخول',
+    branch_title:'ما هو قطاعك؟',branch_sub:'سنكيّف التطبيق لعملك',
+    br_f:'مستقل',br_f_h:'تقنية · إبداع · استشارة',
+    br_s:'صالون',br_s_h:'صالون · استوديو',
+    br_r:'مطعم',br_r_h:'مقهى · توصيل',
+    br_e:'تجزئة',br_e_h:'متجر · دكان',
+    br_k:'شركة صغيرة',br_k_h:'شركة · فريق',
+    continue:'متابعة',compliant:'متوافق ألمانيا 2026',logout:'خروج',
+    new_inv:'فاتورة',invoices:'الفواتير',employees:'الموظفون',
+    contracts:'العقود',payroll:'الرواتب',cash_register:'الكاشير',
+    receipts:'الإيصالات',income:'الدخل',expenses:'المصروفات',
+    total:'المجموع',pay:'دفع',cancel:'إلغاء',
+    stb_portal:'بوابة المستشار',
+    col_date:'التاريخ',col_nr:'رقم',col_customer:'العميل',col_amount:'المبلغ',col_desc:'الوصف',
+    paid:'مدفوع',open:'مفتوح',overdue:'متأخر',search:'بحث…',
+    all_st:'الكل',
+    // Dashboard
+    deadline:'الموعد النهائي:',prepare:'التحضير الآن',
+    recent_inv:'آخر الفواتير',all:'الكل',tax_check:'فحص ضريبي',
+    ch1:'جاهز لاستلام الفواتير الإلكترونية',ch2:'أرشفة متوافقة مع GoBD',
+    ch3:'إقرار ضريبة القيمة المضافة أكتوبر مستحق',ch4:'تصدير DATEV جاهز',
+    contract_deadlines:'مواعيد انتهاء العقود',
+    // Invoices view
+    erechnung_note:'منذ 1 يناير 2025: يجب أن تكون فواتير B2B بتنسيق XRechnung أو ZUGFeRD.',
+    // Receipts
+    gobd_note:'متوافق مع GoBD · أرشفة 8 سنوات',upload:'رفع',
+    // UStVA
+    elster_sub:'إرسال مباشر عبر ELSTER',
+    tax_calc:'حساب الضريبة',taxable19:'مبيعات 19%',vat19:'ضريبة القيمة المضافة 19%',
+    input_tax:'ضريبة المدخلات',tax_due:'الضريبة المستحقة',
+    elster_trans:'إرسال ELSTER',tax_nr:'الرقم الضريبي',elster_cert:'الشهادة (.pfx)',
+    cert_valid:'صالحة حتى 31.12.2027',send_elster:'إرسال الآن',
+    biz_income:'الدخل التجاري (صافي)',biz_expenses:'المصروفات التجارية',profit:'الربح (EÜR)',
+    // Employees
+    emp_sub:'1–30 موظف · الرواتب · الجدول الزمني',add_emp:'+ موظف',
+    // Payroll
+    payroll_sub:'إجمالي → صافي تلقائياً',create_payslip:'+ كشف راتب',
+    payroll_info:'يتم حساب العمل الجزئي والكامل والمصغر بشكل صحيح.',
+    payslip_title:'كشف الراتب',gross:'الراتب الإجمالي',
+    wage_tax:'ضريبة الدخل',health_ins:'التأمين الصحي',
+    pension:'تأمين التقاعد',unemployment:'تأمين البطالة',care_ins:'تأمين الرعاية',
+    net_salary:'صافي الراتب',employer_cost:'حصة صاحب العمل ~600 € → الإجمالي: 3.600 €',
+    calc_payroll:'حساب الراتب',employee:'الموظف',month:'الشهر',
+    tax_class:'الفئة الضريبية',tip:'الإكرامية (€، معفاة من الضريبة)',
+    net_approx:'صافي تقريباً',total_cost:'إجمالي تكلفة صاحب العمل',
+    // Kasse
+    tse_sub:'متوافق مع TSE · §146a AO',cashbook:'دفتر الصندوق',
+    products:'الخدمات',receipt:'الإيصال',tap_items:'انقر لإضافة عناصر',
+    // Contracts
+    contract_sub:'مراقبة المواعيد · التوقيع الرقمي',new_contract:'عقد',
+    contract_warn:'العقد ينتهي قريباً. ',extend:'تجديد',
+    // STB
+    stb_sub:'وصول مباشر — بدون مرفقات بريد إلكتروني',invite_stb:'دعوة',
+    stb_note:'المستشار الضريبي يرى بياناتك فقط — ليس بيانات العملاء الآخرين.',
+    connected_firm:'المكتب المتصل',stb_access:'الوصول فقط إلى: الإيصالات، الحجوزات، التصدير',
+    approvals:'الموافقات المعلقة',review:'مراجعة',approve:'موافقة',annual_eur:'الإقرار السنوي EÜR',
+    preaccounting:'ترحيل مسبق بالذكاء الاصطناعي',saves_time:'يوفر 80% من الوقت',
+    col_receipt:'الإيصال',col_account:'حساب الذكاء الاصطناعي',confirm_all:'تأكيد الكل',
+    // Integrations
+    int_sub:'اتصل مرة واحدة — ثم تلقائياً',
+    int_info:'تُنقل بيانات الحجز تلقائياً — لا حاجة للتصدير اليدوي.',
+    datev_desc:'بيانات الحجز مباشرة إلى مكتب الضرائب.',
+    elster_desc:'إقرار ضريبة القيمة المضافة وEÜR مباشرة إلى مكتب الضرائب.',
+    transfer_log:'سجل النقل',transferred:'تم النقل',confirmed:'مؤكد',
+    // Roles
+    roles:'الأدوار وصلاحيات الوصول',roles_sub:'كل مستخدم يرى فقط ما هو مسموح له',
+    full_access:'وصول كامل',limited:'محدود',read_only:'قراءة فقط',
+    // Modals — Rechnung
+    new_inv_title:'فاتورة إلكترونية جديدة',
+    customer:'العميل',service:'الخدمة',
+    net_amount:'المبلغ الصافي (€)',vat:'ضريبة القيمة المضافة',
+    payment_days:'مدة السداد (أيام)',create:'إنشاء',
+    // Modals — Mitarbeiter
+    add_emp_title:'إضافة موظف',first_name:'الاسم الأول',last_name:'اسم العائلة',
+    emp_type:'نوع العمل',fulltime:'دوام كامل',parttime:'دوام جزئي',minijob:'عمل صغير (520 €)',
+    start_date:'تاريخ البدء',save:'حفظ',
+    // Modals — Vertrag
+    new_contract_title:'عقد جديد',partner:'شريك العقد',contract_type:'النوع',
+    start:'البداية',end:'النهاية',monthly_val:'القيمة الشهرية (€)',notice:'مهلة الإلغاء',
+    // Modals — Lohn
+    create_payslip_title:'إنشاء كشف راتب',hours:'الساعات',
+    send_emp:'إرسال للموظف',book:'تسجيل',
+  },
+  tr:{
+    login_title:'Giriş Yap',ustva_title:'KDV Beyanı & Kar/Zarar',transferred:'Aktarıldı',release:'Onayla',confirmed:'Onaylandı',content_col:'İçerik',transfer_data:'Rezervasyon Verileri',transfer_log:'Aktarım Günlüğü',confirm_all:'Tümünü onayla',invite:'Davet et',connected_firm2:'Bağlı Hukuk Bürosu',review:'İncele',comment:'Yorum',demo_restaurant_bew:'Restoran Eğlencesi',open_approvals:'Bekleyen Onaylar',datev_export:'DATEV dışa aktar',export_pdf:'PDF dışa aktar',submit_now:'Şimdi gönder',tax_number:'Vergi numarası',tax_liability:'Vergi yükümlülüğü',input_tax:'Girdi vergisi',tax_calc:'Vergi Hesabı',elster_direct:'ELSTER ile doğrudan gönderim',integrations:'DATEV & ELSTER',sec_overview:'Genel Bakış',sec_accounting:'Muhasebe',sec_operations:'Operasyonlar',sec_advisor:'Vergi Danışmanı',sec_settings:'Ayarlar',month_nov:'Kas.',month_oct:'Eki.',month_dec:'Ara.',kasse_consulting:'Danışmanlık Saati',kasse_design:'Tasarım Paketi',kasse_workshop:'Atölye',kasse_haircut:'Saç Kesimi',kasse_color:'Boyama',kasse_styling:'Şekillendirme',kasse_shave:'Tıraş',kasse_product:'Ürün',kasse_daily:'Günlük Menü',kasse_pizza:'Pizza',kasse_pasta:'Makarna',kasse_drink:'İçecek',kasse_dessert:'Tatlı',kasse_item_a:'Ürün A',kasse_item_b:'Ürün B',kasse_offer:'Teklif',kasse_premium:'Premium',kasse_product_a:'Ürün A',kasse_service_b:'Hizmet B',kasse_license:'Lisans',ustva_alert:'KDV beyannamesi Q3 10 Ekim 2026 vadeli',open_receivables:'Açık alacaklar',expires_soon:'sona eriyor',have_account:'Zaten hesabınız var mı?',register_sub:'Hesap oluştur',sign_in:'Giriş Yap',sign_up:'Kayıt Ol',with_google:'Google ile devam et',with_apple:'Apple ile devam et',or_continue:'Veya şununla devam et',passwords_no_match:'Şifreler eşleşmiyor',no_account:'Hesabınız yok mu?',confirm_password:'Şifreyi onayla',login_sub:'Rolünüzü seçin ve giriş yapın',
+    login_left_sub:'GoBD uyumlu, XRechnung & ZUGFeRD, DATEV & ELSTER — hepsi tek uygulamada.',
+    role_inhaber:'Sahip',role_inhaber_d:'Tam erişim',
+    role_emp:'Çalışan',role_emp_d:'Sınırlı',
+    role_stb:'Vergi Danışmanı',role_stb_d:'Yalnızca muhasebe',
+    role_buch:'Muhasebeci',role_buch_d:'Fişler ve hesaplar',
+    email:'E-posta',password:'Şifre',login_btn:'Giriş Yap',
+    branch_title:'Hangi sektör?',branch_sub:'Uygulamayı işletmenize göre uyarlıyoruz',
+    br_f:'Serbest Çalışan',br_f_h:'BT · Yaratıcı · Danışmanlık',
+    br_s:'Kuaför',br_s_h:'Salon · Stüdyo',
+    br_r:'Restoran',br_r_h:'Kafe · Teslimat',
+    br_e:'Perakende',br_e_h:'Mağaza · Dükkan',
+    br_k:'KOBİ / GmbH',br_k_h:'Şirket · Ekip',
+    continue:'Devam',compliant:'DE Uyumlu 2026',logout:'Çıkış',
+    new_inv:'Fatura',invoices:'Faturalar',employees:'Çalışanlar',
+    contracts:'Sözleşmeler',payroll:'Bordro',cash_register:'Kasa',
+    receipts:'Fişler',income:'Gelir',expenses:'Gider',
+    total:'Toplam',pay:'Öde',cancel:'İptal',
+    stb_portal:'Vergi Danışmanı Portalı',
+    col_date:'Tarih',col_nr:'No.',col_customer:'Müşteri',col_amount:'Tutar',col_desc:'Açıklama',
+    paid:'Ödendi',open:'Açık',overdue:'Gecikmiş',search:'Ara…',
+    all_st:'Tümü',
+    // Modals
+    new_inv_title:'Yeni E-Fatura',customer:'Müşteri',service:'Hizmet',
+    net_amount:'Net tutar (€)',vat:'KDV',payment_days:'Ödeme süresi (gün)',create:'Oluştur',
+    add_emp_title:'Çalışan Ekle',first_name:'Ad',last_name:'Soyad',
+    emp_type:'Çalışma türü',fulltime:'Tam zamanlı',parttime:'Yarı zamanlı',minijob:'Mini iş (520 €)',
+    start_date:'Başlangıç tarihi',save:'Kaydet',
+    new_contract_title:'Yeni Sözleşme',partner:'Sözleşme ortağı',contract_type:'Tür',
+    start:'Başlangıç',end:'Bitiş',monthly_val:'Aylık değer (€)',notice:'İhbar süresi',
+    create_payslip_title:'Bordro Oluştur',hours:'Saat',
+    gross:'Brüt maaş',wage_tax:'Gelir vergisi',health_ins:'Sağlık sigortası',
+    pension:'Emeklilik sigortası',unemployment:'İşsizlik sigortası',care_ins:'Bakım sigortası',
+    net_salary:'Net maaş',employee:'Çalışan',month:'Ay',tax_class:'Vergi sınıfı',
+    tip:'Bahşiş (€, vergisiz)',net_approx:'Net yaklaşık',total_cost:'Toplam işveren maliyeti',
+    payslip_title:'Bordro',calc_payroll:'Maaş hesapla',
+    send_emp:'Çalışana gönder',book:'Kaydet',
+    deadline:'Son tarih:',prepare:'Şimdi hazırla',
+    recent_inv:'Son Faturalar',all:'Tümü',tax_check:'Vergi Kontrolü',
+    contract_deadlines:'Sözleşme Son Tarihleri',
+    tse_sub:'TSE uyumlu · §146a AO',cashbook:'Kasa defteri',
+    products:'Hizmetler',receipt:'Fiş',tap_items:'Eklemek için dokunun',
+    contract_sub:'Tarih takibi · dijital imza',new_contract:'Sözleşme',
+    stb_sub:'Doğrudan erişim — e-posta eki yok',invite_stb:'Davet et',
+    roles:'Roller ve Erişim Hakları',roles_sub:'Herkes yalnızca izninin olduğunu görür',
+    full_access:'Tam erişim',limited:'Sınırlı',read_only:'Salt okunur',
+    int_sub:'Bir kez bağlan — sonra otomatik',gobd_note:'GoBD uyumlu · 8 yıl değişmez',
+    upload:'Yükle',transfer_log:'Transfer Günlüğü',transferred:'Aktarıldı',confirmed:'Onaylandı',
+    send_elster:'Şimdi gönder',col_receipt:'Fiş',col_account:'YZ Hesabı',confirm_all:'Tümünü onayla',
+    add_emp:'+ Çalışan Ekle',create_payslip:'+ Bordro',emp_sub:'1–30 Çalışan · Maaş · Plan',payroll_sub:'Brüt → Net otomatik',payroll_info:'Mini, midi, yarı ve tam zamanlı doğru hesaplandı.',biz_income:'İşletme Gelirleri (net)',biz_expenses:'İşletme Giderleri',profit:'Kâr (EÜR)',annual_eur:'Yıllık Kapanış EÜR',employer_cost:'İşveren payı SGK ~600 € → Toplam: 3.600 €',erechnung_note:'1 Ocak 2025\'ten itibaren: B2B faturalar XRechnung veya ZUGFeRD olarak zorunlu.',ch1:'E-Faturalar almaya hazır',ch2:'GoBD uyumlu arşivleme',ch3:'Ekim UStVA vadesi geldi',ch4:'DATEV ihracatı hazır',elster_trans:'ELSTER Gönderimi',elster_sub:'ELSTER üzerinden doğrudan iletim',elster_desc:'UStVA ve EÜR doğrudan vergi dairesine.',elster_cert:'Sertifika (.pfx)',cert_valid:'31.12.2027\'ye kadar geçerli',tax_nr:'Vergi Numarası',taxable19:'%19 Ciro',vat19:'%19 KDV',tax_due:'Vergi Borcu',datev_desc:'Muhasebe verilerini doğrudan vergi bürosuna.',int_info:'Muhasebe verileri otomatik aktarılır — manuel ihracat yok.',connected_firm:'Bağlı Büro',stb_access:'Erişim yalnızca: Fişler, Kayıtlar, İhracat',stb_note:'Vergi danışmanı yalnızca sizin verilerinizi görür.',approvals:'Açık Onaylar',approve:'Onayla',contract_warn:'Sözleşme yakında sona eriyor. ',extend:'Uzat',preaccounting:'YZ Ön Muhasebe',saves_time:'%80 Zaman Tasarrufu',has_account:'Zaten hesabınız var mı?',
+  },
+  it:{
+    login_title:'Accedi',ustva_title:'Dichiarazione IVA & EÜR',transferred:'Trasferito',release:'Approva',confirmed:'Confermato',content_col:'Contenuto',transfer_data:'Dati contabili',transfer_log:'Registro trasferimenti',confirm_all:'Conferma tutti',invite:'Invita',connected_firm2:'Studio collegato',review:'Revisione',comment:'Commento',demo_restaurant_bew:'Intrattenimento ristorante',open_approvals:'Approvazioni in sospeso',datev_export:'Esporta DATEV',export_pdf:'Esporta PDF',submit_now:'Invia ora',tax_number:'Partita IVA',tax_liability:'Debito fiscale',input_tax:'IVA detraibile',tax_calc:'Calcolo imposte',elster_direct:'Invio diretto via ELSTER',integrations:'DATEV & ELSTER',sec_overview:'Panoramica',sec_accounting:'Contabilità',sec_operations:'Operazioni',sec_advisor:'Consulente fiscale',sec_settings:'Impostazioni',month_nov:'Nov.',month_oct:'Ott.',month_dec:'Dic.',kasse_consulting:'Ora di consulenza',kasse_design:'Pacchetto design',kasse_workshop:'Workshop',kasse_haircut:'Taglio capelli',kasse_color:'Colorazione',kasse_styling:'Styling',kasse_shave:'Rasatura',kasse_product:'Prodotto',kasse_daily:'Piatto del giorno',kasse_pizza:'Pizza',kasse_pasta:'Pasta',kasse_drink:'Bevanda',kasse_dessert:'Dolce',kasse_item_a:'Articolo A',kasse_item_b:'Articolo B',kasse_offer:'Offerta',kasse_premium:'Premium',kasse_product_a:'Prodotto A',kasse_service_b:'Servizio B',kasse_license:'Licenza',ustva_alert:'Dichiarazione IVA Q3 scadenza 10 ottobre 2026',open_receivables:'Crediti aperti',expires_soon:'in scadenza',have_account:'Hai già un account?',register_sub:'Crea account',sign_in:'Accedi',sign_up:'Registrati',with_google:'Continua con Google',with_apple:'Continua con Apple',or_continue:'Oppure continua con',passwords_no_match:'Le password non corrispondono',no_account:'Non hai un account?',confirm_password:'Conferma password',login_sub:'Seleziona il tuo ruolo e accedi',
+    login_left_sub:'Conforme GoBD, XRechnung & ZUGFeRD, DATEV & ELSTER — tutto in una app.',
+    role_inhaber:'Titolare',role_inhaber_d:'Accesso completo',
+    role_emp:'Dipendente',role_emp_d:'Limitato',
+    role_stb:'Commercialista',role_stb_d:'Solo contabilità',
+    role_buch:'Contabile',role_buch_d:'Ricevute e conti',
+    email:'Email',password:'Password',login_btn:'Accedi',
+    branch_title:'Quale settore?',branch_sub:'Personalizziamo l\'app per la tua attività',
+    br_f:'Freelancer',br_f_h:'IT · Creativo · Consulenza',
+    br_s:'Parrucchiere',br_s_h:'Salone · Studio',
+    br_r:'Ristorante',br_r_h:'Caffè · Consegne',
+    br_e:'Commercio',br_e_h:'Negozio · Store',
+    br_k:'PMI / GmbH',br_k_h:'Azienda · Team',
+    continue:'Continua',compliant:'Conforme DE 2026',logout:'Esci',
+    new_inv:'Fattura',invoices:'Fatture',employees:'Dipendenti',
+    contracts:'Contratti',payroll:'Buste Paga',cash_register:'Cassa',
+    receipts:'Ricevute',income:'Entrate',expenses:'Uscite',
+    total:'Totale',pay:'Paga',cancel:'Annulla',
+    stb_portal:'Portale Commercialista',
+    col_date:'Data',col_nr:'N.',col_customer:'Cliente',col_amount:'Importo',col_desc:'Descrizione',
+    paid:'Pagato',open:'Aperto',overdue:'Scaduto',search:'Cerca…',
+    all_st:'Tutti',
+    // Modals
+    new_inv_title:'Nuova Fattura Elettronica',customer:'Cliente',service:'Servizio',
+    net_amount:'Importo netto (€)',vat:'IVA',payment_days:'Termini di pagamento (giorni)',create:'Crea',
+    add_emp_title:'Aggiungi Dipendente',first_name:'Nome',last_name:'Cognome',
+    emp_type:'Tipo di impiego',fulltime:'Tempo pieno',parttime:'Part-time',minijob:'Mini lavoro (520 €)',
+    start_date:'Data di inizio',save:'Salva',
+    new_contract_title:'Nuovo Contratto',partner:'Partner contrattuale',contract_type:'Tipo',
+    start:'Inizio',end:'Fine',monthly_val:'Valore mensile (€)',notice:'Periodo di preavviso',
+    create_payslip_title:'Crea Busta Paga',hours:'Ore',
+    gross:'Stipendio lordo',wage_tax:'Imposta sul reddito',health_ins:'Assicurazione sanitaria',
+    pension:'Assicurazione pensionistica',unemployment:'Assicurazione disoccupazione',care_ins:'Assicurazione assistenza',
+    net_salary:'Stipendio netto',employee:'Dipendente',month:'Mese',tax_class:'Classe fiscale',
+    tip:'Mancia (€, esente da tasse)',net_approx:'Netto circa',total_cost:'Costo totale datore di lavoro',
+    payslip_title:'Busta Paga',calc_payroll:'Calcola stipendio',
+    send_emp:'Invia al dipendente',book:'Registra',
+    deadline:'Scadenza:',prepare:'Prepara ora',
+    recent_inv:'Ultime Fatture',all:'Tutte',tax_check:'Controllo Fiscale',
+    contract_deadlines:'Scadenze Contratti',
+    tse_sub:'Conforme TSE · §146a AO',cashbook:'Libro cassa',
+    products:'Servizi',receipt:'Scontrino',tap_items:'Tocca per aggiungere',
+    contract_sub:'Monitoraggio scadenze · firma digitale',new_contract:'Contratto',
+    stb_sub:'Accesso diretto — niente allegati email',invite_stb:'Invita',
+    roles:'Ruoli e Permessi',roles_sub:'Ognuno vede solo ciò che gli è consentito',
+    full_access:'Accesso completo',limited:'Limitato',read_only:'Solo lettura',
+    int_sub:'Connetti una volta — poi automatico',gobd_note:'Conforme GoBD · 8 anni immutabile',
+    upload:'Carica',transfer_log:'Registro Trasferimenti',transferred:'Trasferito',confirmed:'Confermato',
+    send_elster:'Invia ora',col_receipt:'Ricevuta',col_account:'Conto IA',confirm_all:'Conferma tutto',
+    add_emp:'+ Aggiungi Dipendente',create_payslip:'+ Busta Paga',emp_sub:'1–30 Dipendenti · Stipendio · Turni',payroll_sub:'Lordo → Netto automatico',payroll_info:'Mini, midi, part-time e full-time calcolati correttamente.',biz_income:'Ricavi aziendali (netto)',biz_expenses:'Spese aziendali',profit:'Utile (EÜR)',annual_eur:'Chiusura annuale EÜR',employer_cost:'Quota datoriale ~600 € → Costo totale: 3.600 €',erechnung_note:'Dal 1° gen. 2025: le fatture B2B come XRechnung o ZUGFeRD sono obbligatorie.',ch1:'E-fatture pronte alla ricezione',ch2:'Archiviazione conforme GoBD',ch3:'UStVA ottobre in scadenza',ch4:'Esportazione DATEV pronta',elster_trans:'Trasmissione ELSTER',elster_sub:'Trasmissione diretta via ELSTER',elster_desc:'UStVA e EÜR direttamente all\'ufficio delle imposte.',elster_cert:'Certificato (.pfx)',cert_valid:'Valido fino al 31.12.2027',tax_nr:'Numero fiscale',taxable19:'Fatturato 19%',vat19:'IVA 19%',tax_due:'Debito fiscale',datev_desc:'Dati contabili direttamente allo studio fiscale.',int_info:'I dati contabili vengono trasferiti automaticamente — nessuna esportazione manuale.',connected_firm:'Studio collegato',stb_access:'Accesso solo a: Ricevute, Registrazioni, Esportazioni',stb_note:'Il consulente fiscale vede esclusivamente i tuoi dati.',approvals:'Approvazioni aperte',approve:'Approva',contract_warn:'Il contratto scade presto. ',extend:'Rinnova',preaccounting:'Pre-contabilità IA',saves_time:'Risparmia l\'80% di tempo',has_account:'Hai già un account?',
+  },
+  ru:{
+    login_title:'Войти',ustva_title:'Декларация НДС и ЕÜR',transferred:'Передано',release:'Утвердить',confirmed:'Подтверждено',content_col:'Содержание',transfer_data:'Данные бухгалтерии',transfer_log:'Журнал передачи',confirm_all:'Подтвердить всё',invite:'Пригласить',connected_firm2:'Связанная фирма',review:'Проверить',comment:'Комментарий',demo_restaurant_bew:'Ресторан',open_approvals:'Ожидают подтверждения',datev_export:'Экспорт DATEV',export_pdf:'Экспорт PDF',submit_now:'Отправить сейчас',tax_number:'Налоговый номер',tax_liability:'Налоговое обязательство',input_tax:'Входной НДС',tax_calc:'Расчёт налога',elster_direct:'Прямая отправка через ELSTER',integrations:'DATEV & ELSTER',sec_overview:'Обзор',sec_accounting:'Бухгалтерия',sec_operations:'Операции',sec_advisor:'Налоговый советник',sec_settings:'Настройки',month_nov:'Ноя.',month_oct:'Окт.',month_dec:'Дек.',kasse_consulting:'Час консультации',kasse_design:'Дизайн-пакет',kasse_workshop:'Мастер-класс',kasse_haircut:'Стрижка',kasse_color:'Окрашивание',kasse_styling:'Укладка',kasse_shave:'Бритьё',kasse_product:'Товар',kasse_daily:'Блюдо дня',kasse_pizza:'Пицца',kasse_pasta:'Паста',kasse_drink:'Напиток',kasse_dessert:'Десерт',kasse_item_a:'Товар A',kasse_item_b:'Товар B',kasse_offer:'Предложение',kasse_premium:'Премиум',kasse_product_a:'Продукт A',kasse_service_b:'Сервис B',kasse_license:'Лицензия',ustva_alert:'Декларация НДС Q3 до 10 октября 2026',open_receivables:'Открытая дебиторская задолженность',expires_soon:'истекает',have_account:'Уже есть аккаунт?',register_sub:'Создать аккаунт',sign_in:'Войти',sign_up:'Регистрация',with_google:'Продолжить с Google',with_apple:'Продолжить с Apple',or_continue:'Или продолжить с',passwords_no_match:'Пароли не совпадают',no_account:'Нет аккаунта?',confirm_password:'Подтвердить пароль',login_sub:'Выберите роль и войдите в систему',
+    login_left_sub:'Соответствует GoBD, XRechnung & ZUGFeRD, DATEV & ELSTER — всё в одном приложении.',
+    role_inhaber:'Владелец',role_inhaber_d:'Полный доступ',
+    role_emp:'Сотрудник',role_emp_d:'Ограниченный',
+    role_stb:'Налоговый консультант',role_stb_d:'Только бухгалтерия',
+    role_buch:'Бухгалтер',role_buch_d:'Квитанции и счета',
+    email:'Email',password:'Пароль',login_btn:'Войти',
+    branch_title:'Какая отрасль?',branch_sub:'Мы адаптируем приложение под ваш бизнес',
+    br_f:'Фрилансер',br_f_h:'ИТ · Творческий · Консалтинг',
+    br_s:'Парикмахерская',br_s_h:'Салон · Студия',
+    br_r:'Ресторан',br_r_h:'Кафе · Доставка',
+    br_e:'Розница',br_e_h:'Магазин · Киоск',
+    br_k:'МСП / GmbH',br_k_h:'Компания · Команда',
+    continue:'Продолжить',compliant:'Соответствует DE 2026',logout:'Выйти',
+    new_inv:'Счёт',invoices:'Счета',employees:'Сотрудники',
+    contracts:'Договоры',payroll:'Зарплаты',cash_register:'Касса',
+    receipts:'Квитанции',income:'Доходы',expenses:'Расходы',
+    total:'Итого',pay:'Оплатить',cancel:'Отмена',
+    stb_portal:'Портал консультанта',
+    col_date:'Дата',col_nr:'№',col_customer:'Клиент',col_amount:'Сумма',col_desc:'Описание',
+    paid:'Оплачен',open:'Открыт',overdue:'Просрочен',search:'Поиск…',
+    all_st:'Все',
+    // Modals
+    new_inv_title:'Новый электронный счёт',customer:'Клиент',service:'Услуга',
+    net_amount:'Сумма нетто (€)',vat:'НДС',payment_days:'Срок оплаты (дни)',create:'Создать',
+    add_emp_title:'Добавить сотрудника',first_name:'Имя',last_name:'Фамилия',
+    emp_type:'Тип занятости',fulltime:'Полная занятость',parttime:'Частичная занятость',minijob:'Миниработа (520 €)',
+    start_date:'Дата начала',save:'Сохранить',
+    new_contract_title:'Новый договор',partner:'Партнёр по договору',contract_type:'Тип',
+    start:'Начало',end:'Конец',monthly_val:'Ежемесячная стоимость (€)',notice:'Срок уведомления',
+    create_payslip_title:'Создать расчётный лист',hours:'Часы',
+    gross:'Брутто-зарплата',wage_tax:'Подоходный налог',health_ins:'Медицинское страхование',
+    pension:'Пенсионное страхование',unemployment:'Страхование от безработицы',care_ins:'Страхование по уходу',
+    net_salary:'Нетто-зарплата',employee:'Сотрудник',month:'Месяц',tax_class:'Налоговый класс',
+    tip:'Чаевые (€, без налога)',net_approx:'Нетто примерно',total_cost:'Общие затраты работодателя',
+    payslip_title:'Расчётный лист',calc_payroll:'Рассчитать зарплату',
+    send_emp:'Отправить сотруднику',book:'Провести',
+    deadline:'Срок:',prepare:'Подготовить сейчас',
+    recent_inv:'Последние счета',all:'Все',tax_check:'Налоговая проверка',
+    contract_deadlines:'Сроки договоров',
+    tse_sub:'Соответствует TSE · §146a AO',cashbook:'Кассовая книга',
+    products:'Услуги',receipt:'Чек',tap_items:'Нажмите для добавления',
+    contract_sub:'Контроль сроков · цифровая подпись',new_contract:'Договор',
+    stb_sub:'Прямой доступ — без вложений по email',invite_stb:'Пригласить',
+    roles:'Роли и права доступа',roles_sub:'Каждый видит только то, что разрешено',
+    full_access:'Полный доступ',limited:'Ограниченный',read_only:'Только чтение',
+    int_sub:'Подключи один раз — затем автоматически',gobd_note:'Соответствует GoBD · 8 лет без изменений',
+    upload:'Загрузить',transfer_log:'Журнал передачи',transferred:'Передано',confirmed:'Подтверждено',
+    send_elster:'Отправить сейчас',col_receipt:'Квитанция',col_account:'Счёт ИИ',confirm_all:'Подтвердить всё',
+    add_emp:'+ Добавить сотрудника',create_payslip:'+ Расчётный лист',emp_sub:'1–30 Сотрудников · Зарплата · График',payroll_sub:'Брутто → Нетто автоматически',payroll_info:'Мини, миди, частичная и полная занятость рассчитаны верно.',biz_income:'Доходы бизнеса (нетто)',biz_expenses:'Расходы бизнеса',profit:'Прибыль (EÜR)',annual_eur:'Годовой итог EÜR',employer_cost:'Доля работодателя ~600 € → Итого: 3.600 €',erechnung_note:'С 1 янв. 2025: счета B2B обязательно в формате XRechnung или ZUGFeRD.',ch1:'Электронные счета готовы к приёму',ch2:'Архивирование по GoBD',ch3:'UStVA за октябрь просрочен',ch4:'Экспорт DATEV готов',elster_trans:'Передача через ELSTER',elster_sub:'Прямая передача через ELSTER',elster_desc:'UStVA и EÜR напрямую в налоговый орган.',elster_cert:'Сертификат (.pfx)',cert_valid:'Действителен до 31.12.2027',tax_nr:'Налоговый номер',taxable19:'Оборот 19%',vat19:'НДС 19%',tax_due:'Налоговый долг',datev_desc:'Данные бухучёта прямо в налоговую фирму.',int_info:'Данные бухучёта передаются автоматически — без ручного экспорта.',connected_firm:'Подключённая фирма',stb_access:'Доступ только к: Квитанции, Проводки, Экспорт',stb_note:'Налоговый консультант видит только ваши данные.',approvals:'Открытые согласования',approve:'Согласовать',contract_warn:'Договор скоро истекает. ',extend:'Продлить',preaccounting:'ИИ-преконтировка',saves_time:'Экономит 80% времени',has_account:'Уже есть аккаунт?',
+  }
+};
+
+/* ═══ STATE ═══ */
+let lang='de', role='inhaber', branch='freelancer', curView='dashboard';
+let invCounter=43;
+let invoices=[
+  {nr:'RE-2026-042',k:'Alpha GmbH',d:'15.11.2026',n:2800,m:19,f:'XRechnung',st:'paid'},
+  {nr:'RE-2026-041',k:'Beta UG',d:'10.11.2026',n:1200,m:19,f:'ZUGFeRD',st:'open'},
+  {nr:'RE-2026-040',k:'Gamma KG',d:'01.11.2026',n:990,m:19,f:'XRechnung',st:'overdue'},
+  {nr:'RE-2026-039',k:'Delta AG',d:'25.10.2026',n:4500,m:19,f:'ZUGFeRD',st:'paid'},
+];
+let staff=[
+  {n:'Anna Schmidt',t:'fulltime',g:3000,sk:'I',c:'#2A2E38'},
+  {n:'Klaus Weber',t:'minijob',g:520,sk:'VI',c:'#4A7C59'},
+  {n:'Yusuf Demir',t:'parttime',g:1800,sk:'I',c:'#B45309'},
+];
+let contracts=[
+  {p:'Webseitenpflege GmbH',t:'Wartungsvertrag',s:'01.01.2026',e:'06.12.2026',v:800,d:14},
+  {p:'IT-Support Mustermann',t:'Dienstleistungsvertrag',s:'01.03.2026',e:'06.01.2027',v:1200,d:45},
+  {p:'Design Retainer AG',t:'Freelancer-Rahmenvertrag',s:'01.07.2026',e:'30.03.2027',v:2400,d:120},
+];
+function kasseItems(){
+  const d={
+    freelancer:[
+      {k:'kasse_consulting',p:120},{k:'kasse_design',p:450},{k:'kasse_workshop',p:280}
+    ],
+    friseur:[
+      {k:'kasse_haircut',p:35},{k:'kasse_color',p:65},{k:'kasse_styling',p:25},{k:'kasse_shave',p:20},{k:'kasse_product',p:12}
+    ],
+    restaurant:[
+      {k:'kasse_daily',p:9.5},{k:'kasse_pizza',p:12},{k:'kasse_pasta',p:11},{k:'kasse_drink',p:3.5},{k:'kasse_dessert',p:5}
+    ],
+    einzelhandel:[
+      {k:'kasse_item_a',p:15},{k:'kasse_item_b',p:25},{k:'kasse_offer',p:8},{k:'kasse_premium',p:49}
+    ],
+    kmu:[
+      {k:'kasse_product_a',p:120},{k:'kasse_service_b',p:200},{k:'kasse_license',p:350}
+    ],
+  };
+  return (d[branch]||d.freelancer).map(i=>({n:tr(i.k)||i.k,p:i.p}));
+}
+let bon=[];
+
+/* ═══ TRANSLATIONS ═══ */
+function tr(k){return(T[lang]&&T[lang][k])||T.de[k]||k;}
+function de(k){return T.de[k]||k;}
+
+function renderStatic(){
+  // Auth page — always German
+  setText('loginLeftSub', de('login_left_sub'));
+  setText('tabLogin', de('sign_in'));
+  setText('tabRegister', de('sign_up'));
+  setText('authSub', de('login_sub'));
+  setBtn('googleBtn', de('with_google'));
+  setBtn('appleBtn', de('with_apple'));
+  setText('orDivider', de('or_continue'));
+  setLabel('labelEmail', de('email'));
+  setLabel('labelPass', de('password'));
+  setLabel('labelConfirm', de('confirm_password'));
+  setText('authSubmitBtn', de('login_btn'));
+  setText('switchLabel', de('no_account'));
+  setText('switchLink', de('sign_up'));
+  // Branch page
+  setText('branchTitle', tr('branch_title'));
+  setText('branchSub', tr('branch_sub'));
+  setText('branchBtnF', tr('br_f'));
+  setText('branchHintF', tr('br_f_h'));
+  setText('branchBtnS', tr('br_s'));
+  setText('branchHintS', tr('br_s_h'));
+  setText('branchBtnR', tr('br_r'));
+  setText('branchHintR', tr('br_r_h'));
+  setText('branchBtnE', tr('br_e'));
+  setText('branchHintE', tr('br_e_h'));
+  setText('branchBtnK', tr('br_k'));
+  setText('branchHintK', tr('br_k_h'));
+  setText('branchContinue', tr('continue'));
+  // Sidebar
+  setText('logoutBtn', tr('logout'));
+  setText('topBtnLabel', tr('new_inv'));
+  setText('complianceLabel', tr('compliant'));
+  // Role options
+  setText('roleNameInhaber', de('role_inhaber'));
+  setText('roleDescInhaber', de('role_inhaber_d'));
+  setText('roleNameEmp', de('role_emp'));
+  setText('roleDescEmp', de('role_emp_d'));
+  setText('roleNameStb', de('role_stb'));
+  setText('roleDescStb', de('role_stb_d'));
+  setText('roleNameBuch', de('role_buch'));
+  setText('roleDescBuch', de('role_buch_d'));
+  // Dashboard
+  setText('dashAlertDeadline', tr('deadline'));
+  setText('dashAlertText', tr('ustva_alert'));
+  setText('dashAlertPrepare', tr('prepare'));
+  setText('dashRecentTitle', tr('recent_inv'));
+  setText('dashAllBtn', tr('all'));
+  setTh('dashThNr', tr('col_nr'));
+  setTh('dashThCustomer', tr('col_customer'));
+  setTh('dashThAmount', tr('col_amount'));
+  setText('taxCheckTitle', tr('tax_check'));
+  setText('taxCh1', tr('ch1'));
+  setText('taxCh2', tr('ch2'));
+  setText('taxCh3', tr('ch3'));
+  setText('taxCh4', tr('ch4'));
+  setText('contractWidgetTitle', tr('contract_deadlines'));
+  // Rechnungen view
+  setText('invTitle', tr('invoices'));
+  setText('invNote', tr('erechnung_note'));
+  setText('invNewBtn', tr('new_inv'));
+  setPlaceholder('invSearch', tr('search'));
+  setOption('invFilterAll', tr('all_st'));
+  setOption('invFilterPaid', tr('paid'));
+  setOption('invFilterOpen', tr('open'));
+  setOption('invFilterOverdue', tr('overdue'));
+  setTh('invThNr', tr('col_nr'));
+  setTh('invThCustomer', tr('col_customer'));
+  setTh('invThDate', tr('col_date'));
+  setTh('invThAmount', tr('col_amount'));
+  // Belege view
+  setText('belegeTitle', tr('receipts'));
+  setText('belegeNote', tr('gobd_note'));
+  setText('belegeUploadBtn', tr('upload'));
+  setText('belegeIncomeTitle', tr('income'));
+  setTh('belegeThDate1', tr('col_date'));
+  setTh('belegeThDesc1', tr('col_desc'));
+  setTh('belegeThAmt1', tr('col_amount'));
+  setText('belegeRow1Desc', tr('demo_webdesign'));
+  setText('belegeRow2Desc', tr('demo_seo'));
+  setText('belegeRow3Desc', tr('demo_retainer'));
+  setText('belegeExpTitle', tr('expenses'));
+  setTh('belegeThDate2', tr('col_date'));
+  setTh('belegeThDesc2', tr('col_desc'));
+  setTh('belegeThAmt2', tr('col_amount'));
+  setText('belegeExpRow2Desc', tr('demo_stb_fee'));
+  setText('belegeExpRow2Month', tr('month_nov'));
+  setText('belegeExpRow3Desc', tr('demo_homeoffice'));
+  // UStVA view
+  setText('ustvaTitle', tr('ustva_title'));
+  setText('ustvaElsterSub', tr('elster_direct'));
+  setText('ustvaTaxCalcTitle', tr('tax_calc'));
+  setText('ustvaTaxable19', tr('taxable19'));
+  setText('ustvaVat19', tr('vat19'));
+  setText('ustvaInputTax', tr('input_tax'));
+  setText('ustvaTaxDue', tr('tax_liability'));
+  setText('ustvaElsterTitle', tr('elster_trans'));
+  setText('ustvaTaxNrLabel', tr('tax_nr'));
+  setText('ustvaCertLabel', tr('elster_cert'));
+  setText('ustvaCertValid', tr('cert_valid'));
+  setText('ustvaSubmitBtn', tr('submit_now'));
+  setText('ustvaBizIncome', tr('biz_income'));
+  setText('ustvaBizExp', tr('biz_expenses'));
+  setText('ustvaProfit', tr('profit'));
+  setText('ustvaExportPdf', tr('export_pdf'));
+  // Mitarbeiter view
+  setText('empTitle', tr('employees'));
+  setText('empSub', tr('emp_sub'));
+  const addEmpEl=document.getElementById('addEmpBtn');if(addEmpEl)addEmpEl.innerHTML='+ '+tr('add_emp');
+  // Lohn view
+  setText('lohnTitle', tr('payroll'));
+  setText('lohnSub', tr('payroll_sub'));
+  setText('lohnInfo', tr('payroll_info'));
+  const cpEl=document.getElementById('createPayslipBtn');if(cpEl)cpEl.innerHTML='+ '+tr('create_payslip');
+  setText('payslipTitle', tr('payslip_title'));
+  setText('payslipGross', tr('gross'));
+  setText('payslipWageTax', tr('wage_tax'));
+  setText('payslipHealth', tr('health_ins'));
+  setText('payslipPension', tr('pension'));
+  setText('payslipUnemp', tr('unemployment'));
+  setText('payslipCare', tr('care_ins'));
+  setText('payslipNet', tr('net_salary'));
+  setText('payslipEmpCost', tr('employer_cost'));
+  setText('payslipSendBtn', tr('send_emp'));
+  setText('payslipBookBtn', tr('book'));
+  setText('calcPayslipTitle', tr('calc_payroll'));
+  setLabel('calcEmpLabel', tr('employee'));
+  setLabel('calcMonthLabel', tr('month'));
+  setLabel('calcGrossLabel', tr('gross'));
+  setLabel('calcTaxClassLabel', tr('tax_class'));
+  setLabel('calcTipLabel', tr('tip'));
+  setText('calcNetLabel', tr('net_approx'));
+  setText('calcTotalLabel', tr('total_cost'));
+  // Kasse view
+  setText('kasseTitle', tr('cash_register'));
+  setText('kasseTseSub', tr('tse_sub'));
+  setText('kassebookBtn', tr('cashbook'));
+  // Contracts
+  setText('vertraegeTitle', tr('contracts'));
+  // STB portal
+  setText('stbTitle', tr('stb_portal'));
+  setText('stbOpenApprovals', tr('open_approvals'));
+  setText('stbConfirmAll', tr('confirm_all'));
+  setText('stbDatevExport', tr('datev_export'));
+  setText('stbConnectedFirm', tr('connected_firm'));
+  setText('stbInviteBtn', tr('invite'));
+  // Integrationen
+  setText('intTitle', tr('integrations'));
+  setText('intTransferLog', tr('transfer_log'));
+  // Modal - new invoice
+  setText('mInvTitle', tr('new_inv_title'));
+  setLabel('mInvCustLabel', tr('customer'));
+  setLabel('mInvSvcLabel', tr('service'));
+  setLabel('mInvAmtLabel', tr('net_amount'));
+  setLabel('mInvDaysLabel', tr('payment_days'));
+  setText('mInvSubmitBtn', tr('new_inv_title'));
+  // STB Rollen view
+  setText('rollenTitle', tr('roles'));
+}
+function setText(id,val){const e=document.getElementById(id);if(e&&val)e.textContent=val;}
+function setBtn(id,val){const e=document.getElementById(id);if(e&&val){const sp=e.querySelector('span')||e;sp.textContent=val;}}
+function setLabel(id,val){const e=document.getElementById(id);if(e&&val)e.textContent=val;}
+function setPlaceholder(id,val){const e=document.getElementById(id);if(e&&val)e.placeholder=val;}
+function setOption(id,val){const e=document.getElementById(id);if(e&&val)e.textContent=val;}
+function setTh(id,val){const e=document.getElementById(id);if(e&&val)e.textContent=val;}
+
+
+/* ═══ LANGUAGE ═══ */
+function toggleLang(){
+  const drop=document.getElementById('langDrop');
+  const trig=document.getElementById('langTrigger');
+  drop.classList.toggle('open');
+  trig.classList.toggle('open');
+  document.getElementById('langCaret').style.transform=drop.classList.contains('open')?'rotate(180deg)':'';
+}
+function setLang(l){
+  lang=l;
+  try{localStorage.setItem('bk_lang',l);}catch(e){}
+  const isRTL=l==='ar';
+  document.documentElement.lang=l;
+  document.documentElement.dir=isRTL?'rtl':'ltr';
+  // Update trigger
+  const flagEl=document.getElementById('langFlag');
+  const flagVal=LANGS[l].flag;
+  flagEl.textContent=flagVal;
+  flagEl.className='lang-trigger-flag'+(flagVal.length<=2&&!/\p{Emoji}/u.test(flagVal)?' text-abbr':'');
+  document.getElementById('langName').textContent=LANGS[l].name;
+  // Update options
+  document.querySelectorAll('.lang-option').forEach(opt=>{
+    const tick=opt.querySelector('.lang-option-tick');
+    const optLang=opt.getAttribute('onclick').match(/'(\w+)'/)[1];
+    opt.classList.toggle('active',optLang===l);
+    if(tick)tick.style.display=optLang===l?'':'none';
+  });
+  // Close
+  document.getElementById('langDrop').classList.remove('open');
+  document.getElementById('langTrigger').classList.remove('open');
+  document.getElementById('langCaret').style.transform='';
+  renderStatic();
+  renderAll();
+}
+// Close lang dropdown when clicking outside
+document.addEventListener('click',e=>{
+  if(!document.getElementById('langWrap').contains(e.target)){
+    document.getElementById('langDrop').classList.remove('open');
+    document.getElementById('langTrigger').classList.remove('open');
+    document.getElementById('langCaret').style.transform='';
+  }
+});
+
+/* ═══ LOGIN ═══ */
+function pickRole(el,r){
+  document.querySelectorAll('.role-opt').forEach(o=>o.classList.remove('active'));
+  el.classList.add('active'); role=r;
+}
+function doLogin(){
+  document.getElementById('loginPage').classList.add('hidden');
+  if(['inhaber','mitarbeiter','buchhalter'].includes(role)){
+    document.getElementById('branchPage').classList.remove('hidden');
+  } else { _saveUser(); startApp(); }
+}
+function pickBranch(el,b){
+  document.querySelectorAll('.branch-opt').forEach(o=>o.classList.remove('active'));
+  el.classList.add('active'); branch=b;
+}
+function startApp(){
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('branchPage').classList.add('hidden');
+  document.getElementById('app').classList.add('on');
+  _saveUser();
+  // Load persisted data
+  invoices = _load('invoices', invoices);
+  staff = _load('staff', staff);
+  contracts = _load('contracts', contracts);
+  invCounter = _load('invCounter', invCounter);
+  setupUser(); buildNav(); renderAll();
+  const d=document.getElementById('bonDate');
+  if(d)d.textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+function setupUser(){
+  const names={inhaber:'Max Muster',mitarbeiter:'Anna Schmidt',steuerberater:'H. Mayer StB',buchhalter:'Klaus Buch'};
+  const colors={inhaber:'#1C1F26',mitarbeiter:'#4A7C59',steuerberater:'#7c3aed',buchhalter:'#B45309'};
+  const roleLabels={inhaber:tr('role_inhaber')||'Inhaber',mitarbeiter:tr('role_emp')||'Mitarbeiter',steuerberater:tr('role_stb')||'Steuerberater',buchhalter:tr('role_buch')||'Buchhalter'};
+  const roleClass={inhaber:'pill-sage',mitarbeiter:'pill-sage',steuerberater:'pill-ink',buchhalter:'pill-amber'};
+  const branchNames={freelancer:tr('br_f')||'Freelancer',friseur:tr('br_s')||'Friseur',restaurant:tr('br_r')||'Restaurant',einzelhandel:tr('br_e')||'Einzelhandel',kmu:tr('br_k')||'KMU & GmbH'};
+  const nm=names[role]||'Max Muster';
+  document.getElementById('sbName').textContent=nm;
+  const av=document.getElementById('sbAvatar');
+  av.style.background=colors[role]||'#1C1F26'; av.textContent=nm[0];
+  const rb=document.getElementById('sbRole');
+  rb.textContent=roleLabels[role]||role; rb.className='sb-role-pill '+roleClass[role];
+  document.getElementById('sbBranch').textContent=branchNames[branch]||branch;
+}
+
+/* ═══ NAV ═══ */
+const NAV=[
+  {id:'dashboard',label:'Dashboard',section:'overview',roles:['inhaber','mitarbeiter','steuerberater','buchhalter'],icon:'M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z'},
+  {id:'rechnungen',label:'invoices',section:'accounting',roles:['inhaber','buchhalter'],count:3,icon:'M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4zm18 5H2v5a2 2 0 002 2h12a2 2 0 002-2V9z'},
+  {id:'belege',label:'receipts',section:'accounting',roles:['inhaber','buchhalter','steuerberater'],icon:'M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z'},
+  {id:'ustva',label:'UStVA & EÜR',section:'accounting',roles:['inhaber','buchhalter','steuerberater'],icon:'M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z'},
+  {id:'kasse',label:'cash_register',section:'operations',roles:['inhaber','mitarbeiter'],branches:['friseur','restaurant','einzelhandel','kmu'],icon:'M9 7h2a2 2 0 012 2v2a2 2 0 01-2 2H9a2 2 0 01-2-2V9a2 2 0 012-2zM5 20a2 2 0 002 2h6a2 2 0 002-2v-5H5v5z'},
+  {id:'mitarbeiter',label:'employees',section:'operations',roles:['inhaber'],icon:'M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z'},
+  {id:'lohn',label:'payroll',section:'operations',roles:['inhaber'],icon:'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z'},
+  {id:'vertraege',label:'contracts',section:'operations',roles:['inhaber'],icon:'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'},
+  {id:'stb',label:'stb_portal',section:'advisor',roles:['inhaber','steuerberater'],count:2,icon:'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'},
+  {id:'integrationen',label:'DATEV & ELSTER',section:'advisor',roles:['inhaber'],icon:'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101'},
+  {id:'rollen',label:'roles',section:'settings',roles:['inhaber'],icon:'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'},
+];
+function secLabel(s){const m={overview:tr('sec_overview'),accounting:tr('sec_accounting'),operations:tr('sec_operations'),advisor:tr('sec_advisor'),settings:tr('sec_settings')};return m[s]||s;}
+function buildNav(){
+  const nav=document.getElementById('sbNav'); nav.innerHTML='';
+  const sections={};
+  NAV.forEach(item=>{
+    if(!item.roles.includes(role))return;
+    if(item.branches&&!item.branches.includes(branch))return;
+    if(!sections[item.section])sections[item.section]=[];
+    sections[item.section].push(item);
+  });
+  Object.entries(sections).forEach(([sec,items])=>{
+    const wrap=document.createElement('div'); wrap.className='sb-section';
+    wrap.innerHTML=`<div class="sb-section-label">${secLabel(sec)}</div>`;
+    items.forEach(item=>{
+      const lbl=tr(item.label)||item.label;
+      const a=document.createElement('div');
+      a.className='nav-link'+(curView===item.id?' on':'');
+      a.onclick=()=>go(item.id);
+      a.innerHTML=`<svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="${item.icon}"/></svg>${lbl}${item.count?`<span class="nav-count">${item.count}</span>`:''}`;
+      wrap.appendChild(a);
+    });
+    nav.appendChild(wrap);
+  });
+}
+function go(id){curView=id; nav(id);}
+function nav(id){
+  curView=id;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  const el=document.getElementById('v-'+id); if(el)el.classList.add('on');
+  buildNav();
+  const titles={dashboard:'Dashboard',rechnungen:tr('invoices'),belege:tr('receipts'),ustva:tr('ustva_title')||'UStVA & EÜR',mitarbeiter:tr('employees'),lohn:tr('payroll'),kasse:tr('cash_register'),vertraege:tr('contracts'),stb:tr('stb_portal'),integrationen:tr('integrations')||'DATEV & ELSTER',rollen:tr('roles')};
+  document.getElementById('pageTitle').textContent=titles[id]||id;
+  closeSb();
+  if(id==='rechnungen')renderInv();
+  if(id==='mitarbeiter')renderStaff();
+  if(id==='vertraege')renderContracts();
+  if(id==='kasse')renderKasse();
+  if(id==='dashboard'){renderDash();renderContracts();}
+}
+
+/* ═══ SIDEBAR MOBILE ═══ */
+function toggleSb(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sbOverlay').classList.toggle('open');}
+function closeSb(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sbOverlay').classList.remove('open');}
+
+/* ═══ RENDER ═══ */
+function renderAll(){setupUser();buildNav();renderDash();renderInv();renderStaff();renderContracts();renderKasse();renderStatic();}
+
+function brutto(n,m){return n*(1+m/100);}
+function fmtE(n){return n.toFixed(2).replace('.',',');}
+function stBadge(s){
+  const lbl={paid:tr('paid'),open:tr('open'),overdue:tr('overdue')};
+  const cls={paid:'b-green',open:'b-blue',overdue:'b-rose'};
+  return`<span class="badge ${cls[s]||'b-ink'}">${lbl[s]||s}</span>`;
+}
+
+function renderDash(){
+  const kpi=document.getElementById('kpiGrid'); if(!kpi)return;
+  kpi.innerHTML=[
+    {l:tr('income')+' '+tr('month_nov'),v:'12.480',u:'€',delta:'↑ 18 %',up:true},
+    {l:tr('open_receivables')||'Offene Forderungen',v:'3.240',u:'€',sub:'3 '+tr('open')},
+    {l:tr('expenses')+' '+tr('month_nov'),v:'4.120',u:'€',delta:'↑ 5 %',up:false},
+    {l:tr('contracts'),v:'7',u:'',sub:'1 '+(tr('expires_soon')||'läuft ab')},
+  ].map(k=>`<div class="kpi"><div class="kpi-label">${k.l}</div><div class="kpi-value">${k.v} <span>${k.u}</span></div>${k.delta?`<div class="kpi-delta ${k.up?'delta-up':'delta-dn'}">${k.delta}</div>`:''}</div>`).join('');
+  const tb=document.getElementById('dashTbl'); if(!tb)return;
+  tb.innerHTML=invoices.slice(0,4).map(inv=>`<tr><td style="font-family:monospace;font-size:11px;color:var(--ink-400)">${inv.nr}</td><td style="font-size:var(--text-sm)">${inv.k}</td><td style="font-weight:600;font-size:var(--text-sm)">${fmtE(brutto(inv.n,inv.m))} €</td><td>${stBadge(inv.st)}</td></tr>`).join('');
+}
+
+function renderInv(filter='',stFilter=''){
+  const tb=document.getElementById('invTbl'); if(!tb)return;
+  const f=invoices.filter(i=>(!filter||(i.k+i.nr).toLowerCase().includes(filter.toLowerCase()))&&(!stFilter||i.st===stFilter));
+  tb.innerHTML=f.map(i=>`<tr><td style="font-family:monospace;font-size:11px">${i.nr}</td><td style="font-size:var(--text-sm)">${i.k}</td><td style="font-size:var(--text-sm);color:var(--ink-400)">${i.d}</td><td style="font-weight:600;font-size:var(--text-sm)">${fmtE(brutto(i.n,i.m))} €</td><td><span class="badge b-ink" style="font-size:10px">${i.f}</span></td><td>${stBadge(i.st)}</td><td><div style="display:flex;gap:5px"><button class="btn btn-outline btn-xs" onclick="toast('PDF','sage')">PDF</button><button class="btn btn-outline btn-xs" onclick="toast('XML','sage')">XML</button></div></td></tr>`).join('');
+  if(!f.length)tb.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--ink-300);font-size:var(--text-sm)">${tr('search')}</td></tr>`;
+}
+function filterInv(v){renderInv(v);}
+function filterInvSt(v){renderInv('',v);}
+
+function renderStaff(){
+  const c=document.getElementById('staffList'); if(!c)return;
+  const types={fulltime:tr('fulltime')||'Vollzeit',parttime:tr('parttime')||'Teilzeit',minijob:tr('minijob')||'Minijob'};
+  c.innerHTML=staff.map(s=>`<div class="staff-row"><div class="staff-av" style="background:${s.c}">${s.n[0]}</div><div style="flex:1"><div style="font-weight:600;font-size:var(--text-sm)">${s.n}</div><div style="font-size:var(--text-xs);color:var(--ink-400);margin-top:1px">${types[s.t]||s.t} · ${s.g} €/Monat · ${tr('tax_class')||'Steuerkl.'} ${s.sk}</div></div><div style="display:flex;gap:7px"><button class="btn btn-outline btn-xs" onclick="nav('lohn')">Lohn</button><button class="btn btn-outline btn-xs" onclick="toast('Gespeichert','sage')">✎</button></div></div>`).join('');
+}
+
+function renderContracts(){
+  const c=document.getElementById('contractList'); if(!c)return;
+  c.innerHTML=contracts.map(v=>{
+    const cls=v.d<=14?'b-rose':v.d<=60?'b-amber':'b-green';
+    return`<div class="contract-row"><div class="contract-ic">📄</div><div style="flex:1"><div style="font-weight:600;font-size:var(--text-sm)">${v.p}</div><div style="font-size:var(--text-xs);color:var(--ink-400);margin-top:1px">${v.t} · ${v.v} €/Monat · ${v.s} – ${v.e}</div></div><div style="display:flex;align-items:center;gap:8px"><span class="badge ${cls}">${v.d} T.</span><button class="btn btn-outline btn-xs" onclick="toast('PDF erstellt','sage')">PDF</button></div></div>`;
+  }).join('');
+}
+
+function renderKasse(){
+  const g=document.getElementById('kasseGrid'); if(!g)return;
+  const items=kasseItems();
+  g.innerHTML=items.map((item,i)=>`<div class="kasse-item" onclick="addBon(${i})"><div class="ki-name">${item.n}</div><div class="ki-price">${fmtE(item.p)} €</div></div>`).join('');
+}
+
+/* ═══ KASSE ═══ */
+function addBon(i){
+  const items=kasseItems();
+  const item=items[i];
+  const ex=bon.find(b=>b.n===item.n);
+  if(ex)ex.q++; else bon.push({...item,q:1});
+  updateBon();
+}
+function updateBon(){
+  const bi=document.getElementById('bonItems');
+  const bt=document.getElementById('bonTotal');
+  if(!bi)return;
+  if(!bon.length){
+    bi.innerHTML=`<div style="color:var(--ink-300);font-size:var(--text-xs);text-align:center;padding:20px 0">${tr('tap_items')}</div>`;
+    bt.innerHTML=`<span>${tr('total')}</span><span>0,00 €</span>`; return;
+  }
+  bi.innerHTML=bon.map((b,i)=>`<div class="bon-row"><span>${b.q}× ${b.n}</span><span style="font-weight:600;cursor:pointer" onclick="rmBon(${i})">${fmtE(b.p*b.q)} €</span></div>`).join('');
+  const total=bon.reduce((s,b)=>s+b.p*b.q,0);
+  bt.innerHTML=`<span>${tr('total')}</span><span>${fmtE(total)} €</span>`;
+}
+function rmBon(i){bon.splice(i,1);updateBon();}
+function clearBon(){bon=[];updateBon();}
+function checkout(){if(!bon.length){toast('Keine Artikel','');return;}toast('Bezahlt · Bon gedruckt · TSE-gesichert','sage');clearBon();}
+
+/* ═══ INVOICE ═══ */
+function openNewInv(){document.getElementById('i-d').value=new Date().toISOString().split('T')[0];openModal('mInv');}
+function createInv(){
+  const k=document.getElementById('i-k').value;
+  const b=parseFloat(document.getElementById('i-b').value);
+  const l=document.getElementById('i-l').value;
+  if(!k||!b||!l){toast('Pflichtfelder ausfüllen','');return;}
+  const m=parseInt(document.getElementById('i-m').value);
+  const f=document.getElementById('i-f').value;
+  invoices.unshift({nr:`RE-2026-0${invCounter++}`,k,d:new Date().toLocaleDateString('de-DE'),n:b,m,f,st:'open'});
+  _save('invoices', invoices); _save('invCounter', invCounter);
+  closeModal('mInv'); renderInv(); renderDash();
+  toast(`${f} erstellt`,'sage');
+  ['i-k','i-b','i-l'].forEach(id=>document.getElementById(id).value='');
+}
+
+/* ═══ STAFF ═══ */
+function createEmp(){
+  const v=document.getElementById('e-v').value;const n=document.getElementById('e-n').value;
+  if(!v||!n){toast('Pflichtfelder','');return;}
+  const t=document.getElementById('e-t').value;
+  const g=parseFloat(document.getElementById('e-g').value)||0;
+  const sk=document.getElementById('e-sk').value;
+  const cols=['#9333ea','#0891b2','#059669','#dc2626'];
+  staff.push({n:v+' '+n,t,g,sk,c:cols[staff.length%cols.length]});
+  closeModal('mEmp'); renderStaff(); toast(`${v} ${n} hinzugefügt`,'sage');
+  document.getElementById('e-v').value=''; document.getElementById('e-n').value='';
+}
+
+/* ═══ CONTRACTS ═══ */
+function createVt(){
+  const p=document.getElementById('v-p').value; if(!p){toast('Partner angeben','');return;}
+  const t=document.getElementById('v-t').value;
+  const w=parseFloat(document.getElementById('v-w').value)||0;
+  const e=document.getElementById('v-e').value;
+  const today=new Date();
+  const end=e?new Date(e):new Date(today.getFullYear()+1,today.getMonth(),today.getDate());
+  const days=Math.max(0,Math.round((end-today)/(86400000)));
+  contracts.unshift({p,t,s:today.toLocaleDateString('de-DE'),e:end.toLocaleDateString('de-DE'),v:w,d:days});
+  closeModal('mVt'); renderContracts(); toast(`${p} angelegt`,'sage');
+  document.getElementById('v-p').value='';
+}
+
+/* ═══ PAYROLL ═══ */
+function calcNet(gross){
+  gross=parseFloat(gross)||0;
+  const nd=document.getElementById('netDisp');
+  const td=document.getElementById('totDisp');
+  if(nd)nd.textContent=Math.round(gross*0.665).toLocaleString('de-DE')+' €';
+  if(td)td.textContent=Math.round(gross*1.21).toLocaleString('de-DE')+' €';
+}
+
+/* ═══ MODALS ═══ */
+function openModal(id){document.getElementById(id).classList.add('on');}
+function closeModal(id){document.getElementById(id).classList.remove('on');}
+document.querySelectorAll('.modal-bg').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on');}));
+
+/* ═══ INTEGRATIONS ═══ */
+function toggleInt(which){
+  const card=document.getElementById(which+'St').closest('.int-card');
+  const st=document.getElementById(which+'St');
+  if(card.classList.contains('connected')){
+    card.classList.remove('connected');
+    st.textContent='Nicht verbunden'; st.style.color='var(--ink-400)';
+    toast(which+' getrennt','');
+  } else {
+    card.classList.add('connected');
+    st.textContent='✓ Verbunden'; st.style.color='var(--sage-700)';
+    toast(which+' verbunden','sage');
+  }
+}
+function sendElster(){toast('UStVA an ELSTER übermittelt','sage');}
+
+/* ═══ TABS ═══ */
+function switchTab(el,id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on')); el.classList.add('on');
+  ['t-ustva','t-eur'].forEach(t=>{const e=document.getElementById(t);if(e)e.style.display=t===id?'':'none';});
+}
+
+/* ═══ TOAST ═══ */
+function toast(msg,type){
+  const el=document.getElementById('toastEl');
+  el.textContent=msg; el.className='toast '+(type==='sage'?'t-sage':type==='amber'?'t-amber':'t-dark');
+  el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+/* ═══ LOGOUT ═══ */
+function doLogout(){
+  localStorage.removeItem('bk_session');
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('loginPage').classList.remove('hidden');
+  bon=[]; curView='dashboard'; _currentUser=null; _pendingUser=null;
+  role='inhaber'; branch='freelancer';
+  setAuthMode('login');
+  renderStatic();
+}
+
+/* ═══ INIT ═══ */
+// Check for existing session
+(function(){
+  try{const sl=localStorage.getItem('bk_lang');if(sl&&T[sl]){lang=sl;document.documentElement.lang=sl;document.documentElement.dir=sl==='ar'?'rtl':'ltr';}}catch(e){}
+  // Seed demo account
+  try {
+    const users = JSON.parse(localStorage.getItem('bk_users') || '{}');
+    if (!users['demo@bueroklar.de']) {
+      users['demo@bueroklar.de'] = {name:'Demo Nutzer',email:'demo@bueroklar.de',pass:'demo1234',role:'inhaber',branch:'freelancer',tenantId:'tenant_demo'};
+      localStorage.setItem('bk_users', JSON.stringify(users));
+    }
+  } catch(e) {}
+  try {
+    const session = JSON.parse(localStorage.getItem('bk_session'));
+    if (session?.user) {
+      const u = session.user;
+      role = u.role || 'inhaber';
+      branch = u.branch || 'freelancer';
+      _currentUser = u;
+      startApp();
+      return;
+    }
+  } catch {}
+  document.getElementById('loginPage').classList.remove('hidden');
+  renderStatic();
+})();
+
+/* ═══ AUTH TABS & REGISTRATION ═══ */
+let authMode = 'login';
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isLogin = mode === 'login';
+  document.getElementById('tabLogin').classList.toggle('on', isLogin);
+  document.getElementById('tabRegister').classList.toggle('on', !isLogin);
+  document.getElementById('fieldName').style.display = isLogin ? 'none' : '';
+  document.getElementById('fieldConfirm').style.display = isLogin ? 'none' : '';
+  document.getElementById('roleSection').style.display = isLogin ? '' : 'none';
+  document.getElementById('authSub').textContent = de(isLogin ? 'login_sub' : 'register_sub');
+  document.getElementById('authSubmitBtn').textContent = de(isLogin ? 'login_btn' : 'register_btn');
+  document.getElementById('switchLabel').textContent = de(isLogin ? 'no_account' : 'has_account');
+  document.getElementById('switchLink').textContent = de(isLogin ? 'sign_up' : 'sign_in');
+  document.getElementById('switchLink').onclick = () => setAuthMode(isLogin ? 'register' : 'login');
+  document.getElementById('authErr').style.display = 'none';
+  renderStatic();
+}
+
+function socialLogin(provider) {
+  showAuthErr(provider + '-Login wird nach dem Launch aktiviert.');
+}
+
+function fillDemo() {
+  setAuthMode('login');
+  document.getElementById('authEmail').value = 'demo@bueroklar.de';
+  document.getElementById('authPass').value = 'demo1234';
+  document.getElementById('authErr').style.display = 'none';
+}
+
+function submitAuth() {
+  const email = document.getElementById('authEmail').value.trim();
+  const pass = document.getElementById('authPass').value;
+  const err = document.getElementById('authErr');
+
+  if (!email || !pass) { showAuthErr('E-Mail und Passwort erforderlich'); return; }
+
+  if (authMode === 'register') {
+    const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+    const confirm = document.getElementById('authConfirm').value;
+    if (pass !== confirm) { showAuthErr(de('passwords_no_match')); return; }
+    _pendingUser = { name, email, pass, provider: 'email' };
+    doLogin();
+  } else {
+    const stored = JSON.parse(localStorage.getItem('bk_users') || '{}');
+    if (!stored[email]) { showAuthErr('Konto nicht gefunden. Bitte registrieren.'); return; }
+    const u = stored[email];
+    if (u.pass && u.pass !== pass) { showAuthErr('Falsches Passwort.'); return; }
+    role = u.role || 'inhaber';
+    branch = u.branch || 'freelancer';
+    _currentUser = u;
+    startApp();
+  }
+}
+
+function showAuthErr(msg) {
+  const el = document.getElementById('authErr');
+  el.textContent = msg; el.style.display = '';
+}
+
+let _pendingUser = null;
+let _currentUser = null;
+
+/* ═══ SAVE USER ON REGISTRATION ═══ */
+function _saveUser() {
+  if (!_pendingUser) return;
+  const tenantId = 'tenant_' + Date.now();
+  const user = { ..._pendingUser, role, branch, tenantId };
+  const users = JSON.parse(localStorage.getItem('bk_users') || '{}');
+  users[user.email] = user;
+  localStorage.setItem('bk_users', JSON.stringify(users));
+  localStorage.setItem('bk_session', JSON.stringify({ user }));
+  _currentUser = user;
+  _pendingUser = null;
+}
+
+/* ═══ PERSISTENCE ═══ */
+function _load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem('bk_' + key)) ?? fallback; } catch { return fallback; }
+}
+function _save(key, val) {
+  try { localStorage.setItem('bk_' + key, JSON.stringify(val)); } catch {}
+}
+</script>
+</body>
+</html>
