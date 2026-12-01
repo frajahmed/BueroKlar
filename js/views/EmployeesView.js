@@ -1,0 +1,74 @@
+import { Employee } from '../models/Employee.js';
+
+export class EmployeesView {
+  constructor(app) { this.app = app; }
+
+  render() {
+    const { app } = this;
+    const employees = app.state.get('employees') || [];
+    return `
+      <div class="view-header">
+        <h2 data-t="employees"></h2>
+        <button class="btn btn-primary" id="add-emp-btn" data-t="add_emp"></button>
+      </div>
+      <p class="view-sub" data-t="emp_sub"></p>
+      <div class="card-grid">
+        ${employees.map(emp => `
+          <div class="emp-card">
+            <div class="emp-avatar">${emp.firstName[0]}${emp.lastName[0]}</div>
+            <div class="emp-info">
+              <strong>${emp.firstName} ${emp.lastName}</strong>
+              <span data-t="${emp.type}"></span>
+            </div>
+            <div class="emp-gross">${app.fmt(emp.gross)}</div>
+          </div>`).join('') || `<p class="empty-state">—</p>`}
+      </div>`;
+  }
+
+  afterRender() {
+    document.getElementById('add-emp-btn')?.addEventListener('click', () => this._openForm());
+  }
+
+  _openForm() {
+    const { app } = this;
+    app.modal.open({
+      title: app.tr('add_emp_title'),
+      body: `
+        <div class="form-grid">
+          <label class="form-label" data-t="first_name"></label>
+          <input class="form-input" name="firstName" type="text">
+          <label class="form-label" data-t="last_name"></label>
+          <input class="form-input" name="lastName" type="text">
+          <label class="form-label" data-t="emp_type"></label>
+          <select class="form-input" name="type">
+            <option value="fulltime" data-t="fulltime"></option>
+            <option value="parttime" data-t="parttime"></option>
+            <option value="minijob" data-t="minijob"></option>
+          </select>
+          <label class="form-label" data-t="tax_class"></label>
+          <select class="form-input" name="taxClass">
+            ${[1,2,3,4,5,6].map(n => `<option value="${n}">${n}</option>`).join('')}
+          </select>
+          <label class="form-label">Bruttolohn (€)</label>
+          <input class="form-input" name="gross" type="number" min="0" step="100" value="3000">
+          <label class="form-label" data-t="start_date"></label>
+          <input class="form-input" name="startDate" type="date" value="${new Date().toISOString().slice(0,10)}">
+        </div>`,
+      submitLabel: app.tr('create'),
+      onSubmit: () => {
+        const emp = new Employee({
+          firstName: app.modal.val('firstName'),
+          lastName: app.modal.val('lastName'),
+          type: app.modal.val('type'),
+          taxClass: parseInt(app.modal.val('taxClass')),
+          gross: app.modal.val('gross'),
+          startDate: app.modal.val('startDate'),
+        });
+        app.state.push('employees', emp);
+        app.modal.close();
+        app.toast.show(`${emp.fullName}`);
+        app.navigate('employees');
+      }
+    });
+  }
+}
