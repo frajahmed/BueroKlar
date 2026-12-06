@@ -119,6 +119,23 @@ CREATE TABLE payrolls (
   UNIQUE(employee_id, month)
 );
 
+-- ── Security Log ─────────────────────────────────────────────────────────────
+-- Audit-Trail für sicherheitsrelevante Ereignisse (Login, Sperrung, Zugriffsverstöße).
+-- Niemals Passwörter, Hashes oder Stack-Traces speichern.
+CREATE TABLE security_log (
+  id         BIGSERIAL PRIMARY KEY,
+  event_type TEXT NOT NULL,  -- 'login_ok' | 'login_fail' | 'account_locked' | 'tenant_violation'
+  user_id    UUID REFERENCES users(id) ON DELETE SET NULL,
+  tenant_id  UUID,
+  ip         TEXT,
+  details    JSONB NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_security_log_type    ON security_log(event_type, created_at DESC);
+CREATE INDEX idx_security_log_user    ON security_log(user_id, created_at DESC);
+CREATE INDEX idx_security_log_created ON security_log(created_at DESC);
+
 -- ── Trigger: updated_at automatisch setzen ────────────────────────────────────
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$

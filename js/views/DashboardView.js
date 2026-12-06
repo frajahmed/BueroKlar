@@ -1,3 +1,5 @@
+import { InputValidator } from '../security/InputValidator.js';
+
 export class DashboardView {
   constructor(app) { this.app = app; }
 
@@ -46,7 +48,7 @@ export class DashboardView {
           <div class="mini-table">
             ${invoices.slice(-5).reverse().map(inv => `
               <div class="mini-row">
-                <span>${inv.customer}</span>
+                <span>${InputValidator.sanitize(inv.customer)}</span>
                 <span class="status-badge status-${inv.status}" data-t="${inv.status}"></span>
                 <span>${app.fmt(inv.gross)}</span>
               </div>`).join('') || '<p class="empty-state">—</p>'}
@@ -57,7 +59,7 @@ export class DashboardView {
           <h3 data-t="contract_deadlines"></h3>
           ${(app.state.get('contracts') || []).filter(c => c.isExpiringSoon || new Date(c.end) - new Date() <= 30*86400000).map(c => `
             <div class="deadline-row">
-              <span>${c.partner}</span>
+              <span>${InputValidator.sanitize(c.partner)}</span>
               <span class="deadline-date">
                 <span data-t="deadline"></span> ${app.fmtDate(c.end)}
               </span>

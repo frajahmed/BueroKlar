@@ -1,4 +1,5 @@
 import { db } from '../server.js';
+import { logSecurityEvent, extractIp } from './securityLog.js';
 
 export async function requireTenant(req, res, next) {
   const { sub: userId, role, tenantId } = req.user;
@@ -26,6 +27,12 @@ export async function requireTenant(req, res, next) {
 
 export function assertTenantAccess(req, res, requestedTenantId) {
   if (!req.allowedTenantIds.has(requestedTenantId)) {
+    logSecurityEvent('tenant_violation', {
+      userId: req.user.sub,
+      tenantId: req.user.tenantId,
+      ip: extractIp(req),
+      reason: `requested tenant ${requestedTenantId}`,
+    });
     res.status(403).json({ error: 'Kein Zugriff auf diesen Mandanten' });
     return null;
   }

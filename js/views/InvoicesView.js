@@ -1,4 +1,5 @@
 import { Invoice } from '../models/Invoice.js';
+import { InputValidator } from '../security/InputValidator.js';
 
 export class InvoicesView {
   constructor(app) { this.app = app; }
@@ -28,8 +29,8 @@ export class InvoicesView {
         <tbody>
           ${invoices.length ? invoices.map(inv => `
             <tr data-status="${inv.status}">
-              <td>${inv.nr || inv.id}</td>
-              <td>${inv.customer}</td>
+              <td>${InputValidator.sanitize(inv.nr || inv.id)}</td>
+              <td>${InputValidator.sanitize(inv.customer)}</td>
               <td>${app.fmtDate(inv.date)}</td>
               <td>${app.fmt(inv.gross)}</td>
               <td><span class="status-badge status-${inv.status}" data-t="${inv.status}"></span></td>

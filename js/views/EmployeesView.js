@@ -1,4 +1,5 @@
 import { Employee } from '../models/Employee.js';
+import { InputValidator } from '../security/InputValidator.js';
 
 export class EmployeesView {
   constructor(app) { this.app = app; }
@@ -13,15 +14,19 @@ export class EmployeesView {
       </div>
       <p class="view-sub" data-t="emp_sub"></p>
       <div class="card-grid">
-        ${employees.map(emp => `
+        ${employees.map(emp => {
+          const fn = InputValidator.sanitize(emp.firstName);
+          const ln = InputValidator.sanitize(emp.lastName);
+          return `
           <div class="emp-card">
-            <div class="emp-avatar">${emp.firstName[0]}${emp.lastName[0]}</div>
+            <div class="emp-avatar">${fn[0] || '?'}${ln[0] || '?'}</div>
             <div class="emp-info">
-              <strong>${emp.firstName} ${emp.lastName}</strong>
-              <span data-t="${emp.type}"></span>
+              <strong>${fn} ${ln}</strong>
+              <span data-t="${InputValidator.sanitize(emp.type)}"></span>
             </div>
             <div class="emp-gross">${app.fmt(emp.gross)}</div>
-          </div>`).join('') || `<p class="empty-state">—</p>`}
+          </div>`;
+        }).join('') || `<p class="empty-state">—</p>`}
       </div>`;
   }
 

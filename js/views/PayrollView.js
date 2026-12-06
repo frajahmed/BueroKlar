@@ -1,3 +1,5 @@
+import { InputValidator } from '../security/InputValidator.js';
+
 export class PayrollView {
   constructor(app) { this.app = app; }
 
@@ -17,7 +19,7 @@ export class PayrollView {
         <div class="form-grid form-inline">
           <label class="form-label" data-t="employee"></label>
           <select class="form-input" id="pr-emp">
-            ${employees.map(e => `<option value="${e.id}">${e.firstName} ${e.lastName}</option>`).join('')}
+            ${employees.map(e => `<option value="${InputValidator.sanitize(e.id)}">${InputValidator.sanitize(e.firstName)} ${InputValidator.sanitize(e.lastName)}</option>`).join('')}
             ${!employees.length ? `<option disabled>—</option>` : ''}
           </select>
           <label class="form-label" data-t="gross"></label>
@@ -54,7 +56,7 @@ export class PayrollView {
       document.getElementById('pr-result').innerHTML = `
         <div class="payslip">
           <div class="payslip-header">
-            <strong>${emp.firstName} ${emp.lastName}</strong>
+            <strong>${InputValidator.sanitize(emp.firstName)} ${InputValidator.sanitize(emp.lastName)}</strong>
             <span>${new Date().toLocaleString(app.i18n.lang, {month:'long', year:'numeric'})}</span>
           </div>
           ${rows.map(([key, val]) => `

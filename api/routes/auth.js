@@ -4,6 +4,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { db, redis } from '../server.js';
+import { logSecurityEvent, extractIp } from '../middleware/securityLog.js';
 
 export const authRouter = Router();
 
@@ -71,6 +72,7 @@ authRouter.post('/login', authLimiter, async (req, res) => {
 
   if (user?.locked_until && new Date(user.locked_until) > new Date()) {
     const remaining = Math.ceil((new Date(user.locked_until) - Date.now()) / 60_000);
+    logSecurityEvent('login_blocked', { userId: user.id, tenantId: user.tenant_id, ip: extractIp(req), email });
     return res.status(403).json({ error: `Konto gesperrt für noch ${remaining} Minute(n)` });
   }
 
@@ -80,13 +82,19 @@ authRouter.post('/login', authLimiter, async (req, res) => {
 
   if (!user || !valid) {
     if (user) {
-      await db.query(`
+      const updated = await db.query(`
         UPDATE users SET
           failed_attempts = failed_attempts + 1,
           locked_until = CASE WHEN failed_attempts + 1 >= 5
             THEN NOW() + INTERVAL '15 minutes' ELSE locked_until END
         WHERE id = $1
+        RETURNING failed_attempts, locked_until
       `, [user.id]);
+      const { failed_attempts, locked_until } = updated.rows[0];
+      const eventType = locked_until ? 'account_locked' : 'login_fail';
+      logSecurityEvent(eventType, { userId: user.id, tenantId: user.tenant_id, ip: extractIp(req), email, attemptCount: failed_attempts });
+    } else {
+      logSecurityEvent('login_fail_unknown', { ip: extractIp(req), email });
     }
     return res.status(401).json({ error: 'E-Mail oder Passwort falsch' });
   }
@@ -95,6 +103,7 @@ authRouter.post('/login', authLimiter, async (req, res) => {
     'UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login = NOW() WHERE id = $1',
     [user.id],
   );
+  logSecurityEvent('login_ok', { userId: user.id, tenantId: user.tenant_id, ip: extractIp(req) });
 
   const tokens = issueTokens(user);
   await storeRefreshToken(user.id, tokens.refreshToken);
