@@ -1,4 +1,4 @@
-import { Employee } from '../models/Employee.js';
+import { recordSubmission } from '../BookkeepingApi.js';
 import { InputValidator } from '../security/InputValidator.js';
 
 export class EmployeesView {
@@ -19,10 +19,10 @@ export class EmployeesView {
           const ln = InputValidator.sanitize(emp.lastName);
           return `
           <div class="emp-card">
-            <div class="emp-avatar">${fn[0] || '?'}${ln[0] || '?'}</div>
+            <div class="emp-avatar">${InputValidator.sanitize(emp.firstName[0] || '?')}${InputValidator.sanitize(emp.lastName[0] || '?')}</div>
             <div class="emp-info">
               <strong>${fn} ${ln}</strong>
-              <span data-t="${InputValidator.sanitize(emp.type)}"></span>
+              <span>${emp.type ? InputValidator.sanitize(app.tr(emp.type)) : '—'}</span>
             </div>
             <div class="emp-gross">${app.fmt(emp.gross)}</div>
           </div>`;
@@ -36,14 +36,15 @@ export class EmployeesView {
 
   _openForm() {
     const { app } = this;
+    const submit = recordSubmission(app.api, 'employees');
     app.modal.open({
       title: app.tr('add_emp_title'),
       body: `
         <div class="form-grid">
           <label class="form-label" data-t="first_name"></label>
-          <input class="form-input" name="firstName" type="text">
+          <input class="form-input" name="firstName" type="text" required maxlength="100">
           <label class="form-label" data-t="last_name"></label>
-          <input class="form-input" name="lastName" type="text">
+          <input class="form-input" name="lastName" type="text" required maxlength="100">
           <label class="form-label" data-t="emp_type"></label>
           <select class="form-input" name="type">
             <option value="fulltime" data-t="fulltime"></option>
@@ -55,25 +56,25 @@ export class EmployeesView {
             ${[1,2,3,4,5,6].map(n => `<option value="${n}">${n}</option>`).join('')}
           </select>
           <label class="form-label">Bruttolohn (€)</label>
-          <input class="form-input" name="gross" type="number" min="0" step="100" value="3000">
+          <input class="form-input" name="gross" type="number" min="0.01" max="999999" step="0.01" value="3000" required>
           <label class="form-label" data-t="start_date"></label>
-          <input class="form-input" name="startDate" type="date" value="${new Date().toISOString().slice(0,10)}">
+          <input class="form-input" name="startDate" type="date" value="${new Date().toISOString().slice(0,10)}" required>
         </div>`,
       submitLabel: app.tr('create'),
-      onSubmit: () => {
-        const emp = new Employee({
-          firstName: app.modal.val('firstName'),
-          lastName: app.modal.val('lastName'),
-          type: app.modal.val('type'),
-          taxClass: parseInt(app.modal.val('taxClass')),
-          gross: app.modal.val('gross'),
-          startDate: app.modal.val('startDate'),
-        });
-        app.state.push('employees', emp);
+      onSubmit: () => submit({
+        firstName: app.modal.val('firstName'),
+        lastName: app.modal.val('lastName'),
+        type: app.modal.val('type'),
+        taxClass: Number(app.modal.val('taxClass')),
+        salaryGross: Number(app.modal.val('gross')),
+        startDate: app.modal.val('startDate'),
+      }),
+      onSuccess: emp => {
         app.modal.close();
-        app.toast.show(`${emp.fullName}`);
+        app.toast.show(emp.fullName);
         app.navigate('employees');
-      }
+      },
+      onError: error => app.toast.show(app.errorMessage(error), 'error'),
     });
   }
 }

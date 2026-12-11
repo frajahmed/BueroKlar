@@ -1,5 +1,6 @@
 import { recognizeText } from '../scanner/ocr.js';
 import { parseReceiptText } from '../scanner/receiptParser.js';
+import { recordSubmission } from '../BookkeepingApi.js';
 
 const CATEGORIES = ['Bürobedarf', 'Bewirtung', 'Reise', 'Software', 'Marketing', 'Sonstiges'];
 
@@ -14,6 +15,8 @@ export class ScanReceiptView {
     this.app = app;
     this.container = container;
     this.stream = null;
+    this.disposed = false;
+    this.submit = recordSubmission(app.api, 'receipts');
   }
 
   render() {
@@ -70,7 +73,7 @@ export class ScanReceiptView {
                 <div class="form-row">
                   <div class="form-group">
                     <label for="f-amount">Bruttobetrag (€)</label>
-                    <input type="number" id="f-amount" step="0.01" min="0" max="9999999">
+                    <input type="number" id="f-amount" step="0.01" min="0.01" max="9999999" required>
                   </div>
                   <div class="form-group">
                     <label for="f-vat">MwSt</label>
@@ -128,11 +131,18 @@ export class ScanReceiptView {
 
   async startCamera() {
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
       });
+      if (this.disposed) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      this.stream = stream;
     } catch {
-      this.app.toast.show('Kein Kamerazugriff. Bitte Berechtigung erteilen oder ein Bild hochladen.', 'error');
+      if (!this.disposed) {
+        this.app.toast.show('Kein Kamerazugriff. Bitte Berechtigung erteilen oder ein Bild hochladen.', 'error');
+      }
       return;
     }
 
@@ -162,6 +172,7 @@ export class ScanReceiptView {
   }
 
   async analyze(imageBlob) {
+    if (this.disposed || !imageBlob) return;
     this.revokePreview();
     this.previewUrl = URL.createObjectURL(imageBlob);
     this.$('#preview-img').src = this.previewUrl;
@@ -174,16 +185,21 @@ export class ScanReceiptView {
 
     try {
       const text = await recognizeText(imageBlob, progress => {
-        this.$('#analysis-status').textContent = `Text wird erkannt… ${Math.round(progress * 100)} %`;
+        if (!this.disposed) {
+          this.$('#analysis-status').textContent = `Text wird erkannt… ${Math.round(progress * 100)} %`;
+        }
       });
+      if (this.disposed) return;
       this.fillForm(parseReceiptText(text));
       this.$('#analysis-form').hidden = false;
     } catch {
+      if (this.disposed) return;
       this.$('#analysis-fail').textContent = 'Der Beleg konnte nicht gelesen werden. Bitte erneut aufnehmen oder die Felder manuell ausfüllen.';
       this.$('#analysis-fail').hidden = false;
+      this.$('#analysis-form').hidden = false;
       this.$('#btn-retake-fail').hidden = false;
     } finally {
-      this.$('#analysis-loading').hidden = true;
+      if (!this.disposed) this.$('#analysis-loading').hidden = true;
     }
   }
 
@@ -201,30 +217,47 @@ export class ScanReceiptView {
     badge.className = `confidence-badge ${hint.css}`;
   }
 
-  save() {
+  async save() {
+    const button = this.$('#btn-save');
+    const errorBox = this.$('#analysis-error');
+    if (button.disabled) return;
+    errorBox.hidden = true;
     const vendor = this.$('#f-vendor').value.trim();
-    const amount = parseFloat(this.$('#f-amount').value);
-    const vatRate = parseInt(this.$('#f-vat').value, 10);
+    const amountField = this.$('#f-amount');
+    if (!amountField.reportValidity()) return;
 
-    if (!vendor || !(amount > 0)) {
-      const errorBox = this.$('#analysis-error');
-      errorBox.textContent = 'Lieferant und Betrag sind erforderlich.';
+    if (!vendor) {
+      errorBox.textContent = 'Bitte einen Lieferanten eingeben.';
       errorBox.hidden = false;
       return;
     }
 
-    this.app.state.push('receipts', {
+    const receipt = {
       vendor,
       category: this.$('#f-category').value,
-      amount,
-      vatRate,
-      net: Math.round((amount / (1 + vatRate / 100)) * 100) / 100,
-      date: this.$('#f-date').value || new Date().toISOString().slice(0, 10),
-      note: this.$('#f-note').value.trim() || null,
-    });
+      amount: Number(amountField.value),
+      vatRate: Number(this.$('#f-vat').value),
+      date: this.$('#f-date').value || undefined,
+      note: this.$('#f-note').value.trim() || undefined,
+    };
 
-    this.app.toast.show('Beleg gespeichert');
-    this.close();
+    const retake = this.$('#btn-retake');
+    button.disabled = true;
+    retake.disabled = true;
+    try {
+      await this.submit(receipt);
+      if (this.disposed) return;
+      this.app.toast.show(this.app.tr('api_receipt_saved'));
+      this.close();
+    } catch (error) {
+      if (!this.disposed) {
+        errorBox.textContent = this.app.errorMessage(error);
+        errorBox.hidden = false;
+      }
+    } finally {
+      button.disabled = false;
+      retake.disabled = false;
+    }
   }
 
   reset() {
@@ -237,9 +270,13 @@ export class ScanReceiptView {
     this.previewUrl = null;
   }
 
-  close() {
+  dispose() {
+    this.disposed = true;
     this.stopCamera();
     this.revokePreview();
+  }
+
+  close() {
     this.app.navigate('receipts');
   }
 }

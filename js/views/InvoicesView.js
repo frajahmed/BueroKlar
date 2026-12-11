@@ -1,4 +1,4 @@
-import { Invoice } from '../models/Invoice.js';
+import { recordSubmission } from '../BookkeepingApi.js';
 import { InputValidator } from '../security/InputValidator.js';
 
 export class InvoicesView {
@@ -12,7 +12,6 @@ export class InvoicesView {
         <h2 data-t="invoices"></h2>
         <button class="btn btn-primary" id="new-inv-btn" data-t="new_inv"></button>
       </div>
-      <p class="note-banner" data-t="erechnung_note"></p>
       <div class="filter-bar">
         ${['all','paid','open','overdue'].map(s => `
           <button class="filter-btn ${s==='all'?'active':''}" data-filter="${s}" data-t="${s==='all'?'all':s}"></button>`).join('')}
@@ -64,16 +63,17 @@ export class InvoicesView {
 
   _openForm() {
     const { app } = this;
+    const submit = recordSubmission(app.api, 'invoices');
     app.modal.open({
       title: app.tr('new_inv_title'),
       body: `
         <div class="form-grid">
           <label class="form-label" data-t="customer"></label>
-          <input class="form-input" name="customer" type="text">
+          <input class="form-input" name="customer" type="text" required maxlength="200">
           <label class="form-label" data-t="service"></label>
-          <input class="form-input" name="service" type="text">
+          <input class="form-input" name="service" type="text" required maxlength="500">
           <label class="form-label" data-t="net_amount"></label>
-          <input class="form-input" name="net" type="number" min="0" step="0.01">
+          <input class="form-input" name="net" type="number" min="0.01" max="9999999" step="0.01" required>
           <label class="form-label" data-t="vat"></label>
           <select class="form-input" name="vatRate">
             <option value="19">19%</option>
@@ -81,24 +81,22 @@ export class InvoicesView {
             <option value="0">0%</option>
           </select>
           <label class="form-label" data-t="payment_days"></label>
-          <input class="form-input" name="paymentDays" type="number" value="14">
+          <input class="form-input" name="paymentDays" type="number" value="14" min="0" max="365" required>
         </div>`,
       submitLabel: app.tr('create'),
-      onSubmit: () => {
-        const inv = new Invoice({
-          customer: app.modal.val('customer'),
-          service: app.modal.val('service'),
-          net: app.modal.val('net'),
-          vatRate: parseInt(app.modal.val('vatRate')),
-          paymentDays: parseInt(app.modal.val('paymentDays')),
-        });
-        const all = app.state.get('invoices') || [];
-        inv.nr = `RE-${String(all.length + 1).padStart(4, '0')}`;
-        app.state.push('invoices', inv);
+      onSubmit: () => submit({
+        customer: app.modal.val('customer'),
+        service: app.modal.val('service'),
+        net: Number(app.modal.val('net')),
+        vatRate: Number(app.modal.val('vatRate')),
+        paymentDays: Number(app.modal.val('paymentDays')),
+      }),
+      onSuccess: inv => {
         app.modal.close();
         app.toast.show(`${app.tr('new_inv')} ${inv.nr}`);
         app.navigate('invoices');
-      }
+      },
+      onError: error => app.toast.show(app.errorMessage(error), 'error'),
     });
   }
 }

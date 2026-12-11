@@ -13,7 +13,6 @@ export class DashboardView {
     return `
       <div class="view-header">
         <h2>${app.tr('dashboard') || 'Dashboard'}</h2>
-        <span class="badge badge-sage" data-t="compliant"></span>
       </div>
 
       <div class="kpi-row">
@@ -46,7 +45,7 @@ export class DashboardView {
         <div class="dash-card">
           <h3 data-t="recent_inv"></h3>
           <div class="mini-table">
-            ${invoices.slice(-5).reverse().map(inv => `
+            ${invoices.slice(0, 5).map(inv => `
               <div class="mini-row">
                 <span>${InputValidator.sanitize(inv.customer)}</span>
                 <span class="status-badge status-${inv.status}" data-t="${inv.status}"></span>
