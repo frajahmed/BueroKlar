@@ -32,7 +32,7 @@ Status: **erledigt**, **teilweise**, **offen** (mit Phase aus `docs/ROADMAP.md`)
 | Authentication | bcrypt 12, Sperre nach 5 Fehlversuchen, Timing-Schutz, JWT mit festem Algorithmus, Issuer, Audience, Typ. Offen: E-Mail-Bestätigung, Passwort-Reset, MFA, mehrere Geräte, Cookie statt `localStorage`. | teilweise (P1) |
 | Authorization | Rollenprüfung pro Router (Inhaber, Buchhalter, Mitarbeiter), RLS aktiv, IDs als UUID geprüft. Offen: Steuerberater-Zugriff über die API; Rolle wird bei der Registrierung noch selbst gewählt (Einladungen). | teilweise (P1) |
 | Input Validation | Zod für alle Bodies, UUID-Prüfung für IDs, Pagination geprüft, Body-Limit 100 KB. Geld auf Cent gerundet. | erledigt |
-| Output Encoding | 8 Views geschützt. Rest der Views zeigt nur feste Daten. Offen: Prüfung in der CI, langfristig Template-Helfer statt Strings. | teilweise (P1) |
+| Output Encoding | 7 Views geschützt. Rest der Views zeigt nur feste Daten. Offen: Prüfung in der CI, langfristig Template-Helfer statt Strings. | teilweise (P1) |
 | HTTPS Everywhere | Nginx mit TLS 1.2/1.3, HSTS, Weiterleitung. Domain und Zertifikat fehlen noch. | teilweise (P1) |
 | Secret Rotation | Ein statisches `JWT_SECRET`. Gitleaks sucht Geheimnisse im Repo. Offen: Schlüsselring mit `kid`, Secrets-Verwaltung. | offen (P2) |
 | Least Privilege | App-Rolle ohne Owner-Rechte und ohne DELETE, Container ohne Root mit `read_only` und `cap_drop`. Offen: eigene Migrations-Rolle, Redis-ACL. | teilweise (P1) |
