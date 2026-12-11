@@ -13,7 +13,7 @@ import { requireTenant } from './middleware/requireTenant.js';
 import { requireRole } from './middleware/requireRole.js';
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT ?? 3000);
 
 app.set('trust proxy', 1);
 app.use(requestContext);
@@ -54,7 +54,7 @@ app.use('/api/users',     requireAuth, perUser, requireTenant, usersRouter);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Nicht gefunden' }));
 app.use(errorHandler);
 
-const server = app.listen(PORT, () => console.log(JSON.stringify({ level: 'info', message: `API :${PORT}` })));
+const server = app.listen(PORT, () => console.log(JSON.stringify({ level: 'info', message: 'API ready', port: server.address().port })));
 
 let shuttingDown = false;
 async function shutdown(exitCode) {

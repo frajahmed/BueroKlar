@@ -27,6 +27,8 @@ export function requestContext(req, res, next) {
   const incoming = req.get('X-Request-Id');
   req.id = REQUEST_ID_FORMAT.test(incoming || '') ? incoming : randomUUID();
   res.set('X-Request-Id', req.id);
+  const json = res.json.bind(res);
+  res.json = body => json(res.statusCode >= 400 ? { requestId: req.id } : body);
 
   const startedAt = process.hrtime.bigint();
   res.on('finish', () => {
@@ -45,21 +47,18 @@ export function requestContext(req, res, next) {
 }
 
 const POSTGRES_STATUS = {
-  '22P02': [400, 'Ungültige Eingabe'],
-  '23505': [409, 'Eintrag existiert bereits'],
-  '23514': [400, 'Wert nicht erlaubt'],
+  '22P02': 400,
+  '23505': 409,
+  '23514': 400,
 };
 
-export function errorHandler(err, req, res, _next) {
-  const [status, message] = POSTGRES_STATUS[err.code] ?? [err.status || 500, null];
+export function errorHandler(err, req, res, next) {
+  if (res.headersSent) return next(err);
+  const status = POSTGRES_STATUS[err.code] ?? err.status ?? 500;
 
   if (status >= 500) {
     reportError(err, { requestId: req.id, method: req.method, path: req.originalUrl.split('?')[0], userId: req.user?.sub, tenantId: req.tenantId });
   }
 
-  // Fehlerdetails bleiben im Log. Nach außen geht nur die Request-ID zum Nachfragen.
-  res.status(status).json({
-    error: status >= 500 ? 'Interner Fehler' : (message || err.message),
-    requestId: req.id,
-  });
+  res.status(status).json({ requestId: req.id });
 }

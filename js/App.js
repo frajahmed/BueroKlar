@@ -1,4 +1,6 @@
 import { I18n } from './I18n.js';
+import { ApiClient } from './ApiClient.js';
+import { loadRecords } from './BookkeepingApi.js';
 import { State } from './State.js';
 import { Modal } from './components/Modal.js';
 import { Toast } from './components/Toast.js';
@@ -14,10 +16,19 @@ import { IntegrationView } from './views/IntegrationView.js';
 import { RolesView } from './views/RolesView.js';
 import { LANGS } from '../i18n/translations.js';
 
+const homeByRole = { inhaber: 'dashboard', buch: 'dashboard', emp: 'receipts', stb: 'stb' };
+const viewsByRole = { buch: ['dashboard', 'invoices', 'receipts'], emp: ['receipts'], stb: ['stb'] };
+const resourcesByView = {
+  dashboard: ['invoices', 'receipts'],
+  invoices: ['invoices'], receipts: ['receipts'], employees: ['employees'], payroll: ['employees'],
+};
+
 export class App {
   constructor() {
     this.i18n = new I18n();
     this.state = new State();
+    this._navigation = 0;
+    this.api = new ApiClient({ onSessionExpired: () => this._showAuth(this.tr('api_session_expired')) });
     this.modal = new Modal(this.i18n);
     this.toast = new Toast();
 
@@ -35,174 +46,120 @@ export class App {
     };
   }
 
-  boot() {
-    this._setupAuth();
-    this.i18n.applyAll();
-  }
-
-  _setupAuth() {
-    const authScreen = document.getElementById('auth-screen');
-    const appScreen = document.getElementById('app-screen');
-
-    const session = JSON.parse(localStorage.getItem('bk_session') || 'null');
-    if (session?.user) {
-      this.state.initTenant(session.user.tenantId);
-      this.state.set('user', session.user);
-      this._showApp();
-      return;
-    }
-
+  async boot() {
     this._setupAuthTabs();
-    this._setupSocialButtons();
     this._setupAuthForm();
+    this._bindNav();
+    this._bindLangSwitcher();
+    this._bindLogout();
+    this.i18n.applyAll();
+
+    const submit = document.getElementById('auth-submit-btn');
+    submit.disabled = true;
+    try {
+      const user = await this.api.restore();
+      if (user) this._showApp(user);
+    } catch (error) {
+      this._authError(this.errorMessage(error));
+    } finally {
+      submit.disabled = false;
+    }
   }
 
   _setupAuthTabs() {
     const tabLogin = document.getElementById('tab-login');
-    const tabReg = document.getElementById('tab-register');
-    const sub = document.getElementById('auth-sub');
-    const fieldName = document.getElementById('field-name');
-    const fieldConfirm = document.getElementById('field-confirm');
-    const submitBtn = document.getElementById('auth-submit-btn');
-    const forgotLink = document.getElementById('forgot-link');
-    const switchLabel = document.getElementById('switch-label');
-    const switchLink = document.getElementById('switch-link');
+    const tabRegister = document.getElementById('tab-register');
+    const form = document.getElementById('auth-form');
 
-    const setMode = (mode) => {
-      const isLogin = mode === 'login';
+    const setMode = isLogin => {
       tabLogin.classList.toggle('on', isLogin);
-      tabReg.classList.toggle('on', !isLogin);
-      fieldName.style.display = isLogin ? 'none' : '';
-      fieldConfirm.style.display = isLogin ? 'none' : '';
-      forgotLink.style.display = isLogin ? '' : 'none';
-      sub.setAttribute('data-t', isLogin ? 'login_sub' : 'register_sub');
-      submitBtn.setAttribute('data-t', isLogin ? 'login_btn' : 'register_btn');
-      switchLabel.setAttribute('data-t', isLogin ? 'no_account' : 'have_account');
-      switchLink.setAttribute('data-t', isLogin ? 'sign_up' : 'sign_in');
+      tabRegister.classList.toggle('on', !isLogin);
+      for (const id of ['field-name', 'field-confirm', 'field-branch']) {
+        document.getElementById(id).style.display = isLogin ? 'none' : '';
+      }
+      form.elements.namedItem('name').required = !isLogin;
+      form.elements.confirm.required = !isLogin;
+      form.elements.password.autocomplete = isLogin ? 'current-password' : 'new-password';
+      form.elements.password.minLength = isLogin ? 1 : 8;
+      document.getElementById('auth-sub').dataset.t = isLogin ? 'login_sub' : 'register_sub';
+      document.getElementById('auth-submit-btn').dataset.t = isLogin ? 'login_btn' : 'register_btn';
+      document.getElementById('switch-label').dataset.t = isLogin ? 'no_account' : 'have_account';
+      document.getElementById('switch-link').dataset.t = isLogin ? 'sign_up' : 'sign_in';
+      this._authError('');
       this.i18n.applyAll();
     };
 
-    tabLogin.addEventListener('click', () => setMode('login'));
-    tabReg.addEventListener('click', () => setMode('register'));
-    document.getElementById('switch-link').addEventListener('click', () => {
-      setMode(tabLogin.classList.contains('on') ? 'register' : 'login');
-    });
-  }
-
-  _setupSocialButtons() {
-    document.getElementById('google-btn').addEventListener('click', () => {
-      this._mockSocialLogin('Google');
-    });
-    document.getElementById('apple-btn').addEventListener('click', () => {
-      this._mockSocialLogin('Apple');
-    });
-  }
-
-  _mockSocialLogin(provider) {
-    this._showRoleStep({ name: `${provider} Nutzer`, email: `user@${provider.toLowerCase()}.com`, provider });
+    tabLogin.addEventListener('click', () => setMode(true));
+    tabRegister.addEventListener('click', () => setMode(false));
+    document.getElementById('switch-link').addEventListener('click', () => setMode(!tabLogin.classList.contains('on')));
   }
 
   _setupAuthForm() {
-    document.getElementById('auth-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const email = form.email.value;
-      const password = form.password.value;
-      const isRegister = document.getElementById('tab-register').classList.contains('on');
+    const form = document.getElementById('auth-form');
+    const submit = document.getElementById('auth-submit-btn');
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      this._authError('');
 
-      if (isRegister) {
-        const name = form.name?.value || email.split('@')[0];
-        const confirm = form.confirm?.value;
-        if (password !== confirm) {
-          document.getElementById('auth-err').textContent = this.tr('passwords_no_match');
-          return;
-        }
-        this._showRoleStep({ name, email, provider: 'email' });
-      } else {
-        const stored = JSON.parse(localStorage.getItem('bk_users') || '{}');
-        if (!stored[email]) {
-          document.getElementById('auth-err').textContent = this.tr('invalid_credentials');
-          return;
-        }
-        const loggedInUser = stored[email];
-        this.state.initTenant(loggedInUser.tenantId);
-        this.state.set('user', loggedInUser);
-        this._saveSession(loggedInUser);
-        this._showApp();
+      const email = form.elements.email.value.trim();
+      const password = form.elements.password.value;
+      const registering = document.getElementById('tab-register').classList.contains('on');
+
+      if (registering && password !== form.elements.confirm.value) {
+        this._authError(this.tr('passwords_no_match'));
+        return;
+      }
+      if (registering && (!/[A-Z]/.test(password) || !/[0-9]/.test(password))) {
+        this._authError(this.tr('api_password_format'));
+        return;
+      }
+
+      submit.disabled = true;
+      try {
+        const user = registering
+          ? await this.api.register({
+            email, password, role: 'inhaber',
+            name: form.elements.namedItem('name').value.trim(),
+            branch: form.elements.branch.value || undefined,
+          })
+          : await this.api.login({ email, password });
+        form.reset();
+        this._showApp(user);
+      } catch (error) {
+        const message = error.status === 401 ? this.tr('invalid_credentials') : undefined;
+        this._authError(this.errorMessage(error, message));
+      } finally {
+        submit.disabled = false;
       }
     });
   }
 
-  _showRoleStep(partial) {
-    document.getElementById('step-auth').style.display = 'none';
-    document.getElementById('step-role').style.display = '';
-    this.i18n.applyAll();
-
-    this._partial = partial;
-
-    document.querySelectorAll('.role-opt').forEach(opt => {
-      opt.addEventListener('click', () => {
-        document.querySelectorAll('.role-opt').forEach(o => o.classList.remove('on'));
-        opt.classList.add('on');
-        this._selectedRole = opt.dataset.role;
-        document.getElementById('role-next-btn').disabled = false;
-      });
-    });
-
-    document.getElementById('role-next-btn').addEventListener('click', () => {
-      if (!this._selectedRole) return;
-      if (this._selectedRole === 'inhaber') {
-        this._showBranchStep();
-      } else {
-        this._completeRegistration(this._selectedRole, null);
-      }
-    });
+  _authError(message) {
+    document.getElementById('auth-err').textContent = message;
   }
 
-  _showBranchStep() {
-    document.getElementById('step-role').style.display = 'none';
-    document.getElementById('step-branch').style.display = '';
-    this.i18n.applyAll();
-
-    document.querySelectorAll('.branch-opt').forEach(opt => {
-      opt.addEventListener('click', () => {
-        document.querySelectorAll('.branch-opt').forEach(o => o.classList.remove('on'));
-        opt.classList.add('on');
-        this._selectedBranch = opt.dataset.branch;
-        document.getElementById('branch-next-btn').disabled = false;
-      });
-    });
-
-    document.getElementById('branch-next-btn').addEventListener('click', () => {
-      if (!this._selectedBranch) return;
-      this._completeRegistration(this._selectedRole, this._selectedBranch);
-    });
-  }
-
-  _completeRegistration(role, branch) {
-    const tenantId = 'tenant_' + Date.now();
-    const user = { ...this._partial, role, branch, tenantId };
-    const users = JSON.parse(localStorage.getItem('bk_users') || '{}');
-    users[user.email] = user;
-    localStorage.setItem('bk_users', JSON.stringify(users));
-    this.state.initTenant(user.tenantId);
-    this.state.set('user', user);
-    this._saveSession(user);
-    this._showApp();
-  }
-
-  _saveSession(user) {
-    localStorage.setItem('bk_session', JSON.stringify({ user }));
-  }
-
-  _showApp() {
+  _showApp(user) {
+    this.state.startSession(user);
     document.getElementById('auth-screen').style.display = 'none';
     document.getElementById('app-screen').classList.add('on');
-    this._bindNav();
-    this._bindLangSwitcher();
-    this._bindLogout();
+    document.querySelectorAll('[data-view]').forEach(link => {
+      link.hidden = !this._canOpen(link.dataset.view);
+    });
     this._updateUserInfo();
-    this.navigate('dashboard');
+    this.navigate(homeByRole[user.role]);
+  }
+
+  _showAuth(message = '') {
+    this._navigation++;
+    this.views[this.state.get('view')]?.beforeLeave?.();
+    this.state.startSession(null);
+    this.modal.close();
+    this.toast.container.replaceChildren();
+    document.getElementById('view-container').replaceChildren();
+    document.getElementById('app-screen').classList.remove('on');
+    document.getElementById('auth-screen').style.display = '';
+    this._authError(message);
   }
 
   _updateUserInfo() {
@@ -229,7 +186,6 @@ export class App {
     const menu = document.getElementById('lang-menu');
     if (!trigger || !menu) return;
 
-    // Build lang options
     menu.innerHTML = Object.entries(LANGS).map(([code, info]) =>
       `<div class="lang-opt${code === this.i18n.lang ? ' on' : ''}" data-lang="${code}">${info.flag} ${info.name}</div>`
     ).join('');
@@ -256,34 +212,85 @@ export class App {
   }
 
   _bindLogout() {
-    document.getElementById('logout-btn')?.addEventListener('click', () => {
-      localStorage.removeItem('bk_session');
-      location.reload();
+    const button = document.getElementById('logout-btn');
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        await this.api.logout();
+        this._showAuth();
+      } catch (error) {
+        this.toast.show(this.errorMessage(error), 'error');
+      } finally {
+        button.disabled = false;
+      }
     });
   }
 
-  navigate(viewKey) {
-    const view = this.views[viewKey];
-    if (!view) return;
-
+  _canOpen(viewKey) {
     const role = this.state.get('user')?.role;
-    const stbBlocked = ['dashboard', 'invoices', 'employees', 'payroll', 'kasse', 'roles'];
-    if (role === 'stb' && stbBlocked.includes(viewKey)) return;
+    return Object.hasOwn(this.views, viewKey) &&
+      (role === 'inhaber' || viewsByRole[role]?.includes(viewKey));
+  }
 
-    document.querySelectorAll('[data-view]').forEach(l => {
-      l.classList.toggle('on', l.dataset.view === viewKey);
+  async navigate(viewKey) {
+    if (!this._canOpen(viewKey)) return;
+    this.views[this.state.get('view')]?.beforeLeave?.();
+    this.modal.close();
+    this.state.set('view', viewKey);
+    document.querySelectorAll('[data-view]').forEach(link => {
+      link.classList.toggle('on', link.dataset.view === viewKey);
     });
 
+    const navigation = ++this._navigation;
+    const isCurrent = () => navigation === this._navigation;
+    const resources = resourcesByView[viewKey] ?? [];
     const container = document.getElementById('view-container');
-    container.innerHTML = view.render();
+
+    try {
+      if (resources.length) {
+        this._viewReady = false;
+        container.textContent = this.tr('api_loading');
+        const records = await Promise.all(resources.map(key => loadRecords(this.api, key, isCurrent)));
+        if (!isCurrent()) return;
+        resources.forEach((key, index) => this.state.set(key, records[index]));
+      }
+      this._viewReady = true;
+      this.renderCurrent();
+    } catch (error) {
+      if (!isCurrent()) return;
+      const message = document.createElement('p');
+      message.textContent = this.errorMessage(error);
+      const retry = document.createElement('button');
+      retry.className = 'btn btn-outline';
+      retry.textContent = this.tr('api_retry');
+      retry.addEventListener('click', () => this.navigate(viewKey));
+      container.replaceChildren(message, retry);
+    }
+  }
+
+  renderCurrent() {
+    if (!this._viewReady || this.views.receipts.scanner) return;
+    const view = this.views[this.state.get('view')];
+    if (!view) return;
+    document.getElementById('view-container').innerHTML = view.render();
     view.afterRender?.();
     this.i18n.applyAll();
-    this.state.set('view', viewKey);
   }
 
-  renderCurrent() { this.navigate(this.state.get('view') || 'dashboard'); }
+  errorMessage(error, message) {
+    const key = {
+      0: 'api_offline',
+      400: 'api_invalid',
+      401: 'api_session_expired',
+      403: 'api_forbidden',
+      409: 'api_conflict',
+      429: 'api_rate_limit',
+    }[error.status] ?? 'api_error';
+    const text = message ?? this.tr(key);
+    return error.requestId ? `${text} (${this.tr('api_request_id')} ${error.requestId})` : text;
+  }
 
   tr(key) { return this.i18n.tr(key); }
   fmt(n) { return new Intl.NumberFormat(this.i18n.lang, { style: 'currency', currency: 'EUR' }).format(n); }
-  fmtDate(d) { return new Intl.DateTimeFormat(this.i18n.lang).format(new Date(d)); }
+  fmtDate(d) { return new Intl.DateTimeFormat(this.i18n.lang, { timeZone: 'UTC' }).format(new Date(d)); }
 }

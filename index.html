@@ -88,7 +88,7 @@ a { color: inherit; text-decoration: none; }
   grid-template-columns: 1fr 1fr;
   background: var(--white);
 }
-.auth-screen.hidden { display: none; }
+.auth-screen.hidden, .nav-link[hidden] { display: none; }
 
 .auth-left {
   background: var(--ink-900);
@@ -624,43 +624,35 @@ select.sel:focus { border-color: var(--ink-500); }
       </div>
       <p class="auth-sub" id="auth-sub" data-t="login_sub"></p>
 
-      <button class="social-btn" id="google-btn">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
-          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-        </svg>
-        <span data-t="with_google"></span>
-      </button>
-      <button class="social-btn" id="apple-btn">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
-          <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.4.07 2.38.73 3.19.75.98-.05 2.05-.82 3.4-.7 1.57.14 2.72.78 3.49 1.95-3.03 1.9-2.3 5.47.37 6.74-.67 1.6-1.43 3.16-2.45 4.14zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
-        </svg>
-        <span data-t="with_apple"></span>
-      </button>
-
-      <div class="auth-divider"><span data-t="or_continue"></span></div>
-
       <form id="auth-form" autocomplete="on">
         <div class="fg" id="field-name" style="display:none">
           <label>Name</label>
-          <input name="name" type="text" autocomplete="name">
+          <input name="name" type="text" maxlength="100" autocomplete="name">
         </div>
         <div class="fg">
           <label data-t="email"></label>
-          <input name="email" type="email" autocomplete="email" required>
+          <input name="email" type="email" maxlength="254" autocomplete="username" required>
         </div>
         <div class="fg">
           <label data-t="password"></label>
-          <input name="password" type="password" autocomplete="current-password" required>
+          <input name="password" type="password" maxlength="128" autocomplete="current-password" required>
         </div>
         <div class="fg" id="field-confirm" style="display:none">
           <label data-t="confirm_password"></label>
           <input name="confirm" type="password" autocomplete="new-password">
         </div>
-        <a class="auth-link" id="forgot-link" href="#"><span data-t="forgot_password"></span></a>
-        <div class="auth-err" id="auth-err"></div>
+        <div class="fg" id="field-branch" style="display:none">
+          <label for="auth-branch" data-t="branch_title"></label>
+          <select id="auth-branch" name="branch">
+            <option value="">—</option>
+            <option value="freelancer" data-t="br_f"></option>
+            <option value="gastronomie" data-t="br_g"></option>
+            <option value="handwerk" data-t="br_hw"></option>
+            <option value="handel" data-t="br_ha"></option>
+            <option value="dienstleistung" data-t="br_d"></option>
+          </select>
+        </div>
+        <div class="auth-err" id="auth-err" role="alert"></div>
         <button class="btn-dark w-full" type="submit" id="auth-submit-btn" data-t="login_btn"></button>
       </form>
       <p class="auth-switch">
@@ -669,31 +661,6 @@ select.sel:focus { border-color: var(--ink-500); }
       </p>
     </div>
 
-    <!-- Step 2: Role selection -->
-    <div class="auth-form-wrap" id="step-role" style="display:none">
-      <h2 class="step-title" data-t="select_role"></h2>
-      <div class="role-grid">
-        <div class="role-opt" data-role="inhaber"><strong data-t="role_inhaber"></strong><span data-t="role_inhaber_d"></span></div>
-        <div class="role-opt" data-role="emp"><strong data-t="role_emp"></strong><span data-t="role_emp_d"></span></div>
-        <div class="role-opt" data-role="stb"><strong data-t="role_stb"></strong><span data-t="role_stb_d"></span></div>
-        <div class="role-opt" data-role="buch"><strong data-t="role_buch"></strong><span data-t="role_buch_d"></span></div>
-      </div>
-      <button class="btn-dark w-full" id="role-next-btn" data-t="continue" disabled></button>
-    </div>
-
-    <!-- Step 3: Branch selection -->
-    <div class="auth-form-wrap" id="step-branch" style="display:none">
-      <h2 class="step-title" data-t="branch_title"></h2>
-      <p class="step-sub" data-t="branch_sub"></p>
-      <div class="branch-grid">
-        <div class="branch-opt" data-branch="freelancer"><strong data-t="br_f"></strong><span data-t="br_f_h"></span></div>
-        <div class="branch-opt" data-branch="gastronomie"><strong data-t="br_g"></strong><span data-t="br_g_h"></span></div>
-        <div class="branch-opt" data-branch="handwerk"><strong data-t="br_hw"></strong><span data-t="br_hw_h"></span></div>
-        <div class="branch-opt" data-branch="handel"><strong data-t="br_ha"></strong><span data-t="br_ha_h"></span></div>
-        <div class="branch-opt" data-branch="dienstleistung"><strong data-t="br_d"></strong><span data-t="br_d_h"></span></div>
-      </div>
-      <button class="btn-dark w-full" id="branch-next-btn" data-t="continue" disabled></button>
-    </div>
   </div>
 </div>
 
@@ -813,23 +780,22 @@ select.sel:focus { border-color: var(--ink-500); }
 
 <!-- MODAL -->
 <div class="modal-bg" id="modal-bg">
-  <div class="modal" id="modal-box" role="dialog" aria-modal="true">
+  <div class="modal" id="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-head">
       <h3 class="modal-title" id="modal-title"></h3>
       <button class="btn-xs modal-close" id="modal-close">✕</button>
     </div>
     <div class="modal-body" id="modal-body"></div>
-    <div class="modal-foot" id="modal-foot"></div>
+    <div class="modal-foot" id="modal-foot">
+      <button class="btn btn-ghost modal-cancel" data-t="cancel"></button>
+      <button class="btn btn-primary modal-submit"></button>
+    </div>
   </div>
 </div>
 
 <!-- TOAST -->
 <div id="toast-container"></div>
 
-<script type="module">
-import { App } from './js/App.js';
-window.__app = new App();
-window.__app.boot();
-</script>
+<script type="module" src="./js/main.js"></script>
 </body>
 </html>

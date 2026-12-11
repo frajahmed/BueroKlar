@@ -1,8 +1,7 @@
 export class Toast {
   constructor() {
-    this.container = document.createElement('div');
-    this.container.className = 'toast-container';
-    document.body.appendChild(this.container);
+    this.container = document.getElementById('toast-container');
+    this.container.setAttribute('aria-live', 'polite');
   }
 
   show(message, type = 'success') {
@@ -10,10 +9,10 @@ export class Toast {
     el.className = `toast toast-${type}`;
     el.textContent = message;
     this.container.appendChild(el);
-    requestAnimationFrame(() => el.classList.add('visible'));
+    requestAnimationFrame(() => el.classList.add('show'));
     setTimeout(() => {
-      el.classList.remove('visible');
-      el.addEventListener('transitionend', () => el.remove());
+      el.classList.remove('show');
+      setTimeout(() => el.remove(), 250);
     }, 3000);
   }
 }

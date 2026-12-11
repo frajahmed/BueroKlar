@@ -17,7 +17,7 @@ const invoiceSchema = z.object({
   net:         z.number().positive().max(9_999_999),
   vatRate:     vatRateSchema,
   paymentDays: z.number().int().min(0).max(365).default(14),
-  date:        z.string().date().optional(),
+  date:        z.iso.date().optional(),
 });
 
 const statusSchema = z.object({ status: z.enum(['open', 'paid', 'overdue', 'cancelled']) });
@@ -26,7 +26,7 @@ invoicesRouter.get('/', parsePagination(paginationSchema), async (req, res) => {
   const { limit, offset } = req.page;
   const rows = await withTenant(req.tenantId, async tx => {
     const result = await tx.query(
-      'SELECT * FROM invoices WHERE tenant_id = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3',
+      'SELECT * FROM invoices WHERE tenant_id = $1 ORDER BY created_at DESC, id LIMIT $2 OFFSET $3',
       [req.tenantId, limit + 1, offset],
     );
     return result.rows;

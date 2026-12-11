@@ -102,6 +102,7 @@ CREATE TABLE employees (
   last_name     TEXT NOT NULL,
   email         TEXT,
   position      TEXT,
+  employment_type TEXT CHECK (employment_type IN ('fulltime', 'parttime', 'minijob')),
   salary_gross  NUMERIC(10,2) NOT NULL CHECK (salary_gross >= 0),
   tax_class     SMALLINT NOT NULL CHECK (tax_class BETWEEN 1 AND 6),
   start_date    DATE NOT NULL,

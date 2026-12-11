@@ -10,8 +10,8 @@ const RATES = {
 const WAGE_TAX_FACTOR = { 1: 0.15, 2: 0.15, 3: 0.07, 4: 0.15, 5: 0.25, 6: 0.30 };
 
 export class Employee {
-  constructor({ firstName, lastName, type, taxClass, gross, startDate }) {
-    this.id = `MA-${Date.now()}`;
+  constructor({ id, firstName, lastName, type, taxClass, gross, startDate }) {
+    this.id = id;
     this.firstName = firstName;
     this.lastName = lastName;
     this.type = type;         // fulltime | parttime | minijob

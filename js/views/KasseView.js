@@ -12,8 +12,8 @@ export class KasseView {
     return `
       <div class="view-header">
         <h2 data-t="cash_register"></h2>
-        <span class="badge badge-sage" data-t="tse_sub"></span>
       </div>
+      <p class="note-banner" data-t="api_kasse_preview"></p>
       <div class="kasse-layout">
         <div class="kasse-products">
           <h3 data-t="products"></h3>
@@ -80,15 +80,8 @@ export class KasseView {
       const cart = app.state.get('kasseCart') || [];
       if (!cart.length) return;
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      app.state.push('receipts', {
-        date: new Date().toISOString().slice(0, 10),
-        desc: cart.map(i => `${i.name}×${i.qty}`).join(', '),
-        amount: total,
-        account: 'Kasse',
-        filename: `bon-${Date.now()}.pdf`,
-      });
       app.state.set('kasseCart', []);
-      app.toast.show(app.fmt(total));
+      app.toast.show(`${app.tr('api_kasse_total')} ${app.fmt(total)}`);
       app.navigate('kasse');
     });
   }

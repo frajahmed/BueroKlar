@@ -66,7 +66,11 @@ jobs:
       - run: npm ci
         working-directory: api
 
-      - run: psql -f db/init.sql
+      - run: |
+          psql -v ON_ERROR_STOP=1 -f db/init.sql
+          psql -v ON_ERROR_STOP=1 -f db/001_employee_employment_type.sql
+          psql -v ON_ERROR_STOP=1 -f db/test_tenant_isolation.sql
+          sh db/set_app_password.sh
         working-directory: api
         env:
           PGHOST: localhost
@@ -74,14 +78,18 @@ jobs:
           PGDATABASE: bueroklar_test
           PGUSER: bk
           PGPASSWORD: test
+          POSTGRES_USER: bk
+          POSTGRES_DB: bueroklar_test
+          APP_DB_PASSWORD: test-app
 
       - run: npm test
         working-directory: api
         env:
-          DATABASE_URL: postgres://bk:test@localhost:5432/bueroklar_test
+          DATABASE_URL: postgres://bk_app:test-app@localhost:5432/bueroklar_test
           REDIS_URL: redis://localhost:6379
           JWT_SECRET: ci-test-secret-not-used-in-prod
           NODE_ENV: test
+          RUN_API_INTEGRATION: '1'
 
   docker:
     name: Docker Build

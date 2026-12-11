@@ -31,7 +31,7 @@ usersRouter.get('/me', async (req, res) => {
 // Profil aktualisieren
 usersRouter.patch('/me', async (req, res) => {
   const parsed = profileSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: parsed.error.errors[0].message });
+  if (!parsed.success) return res.status(400).json({ requestId: req.id });
 
   const fields = parsed.data;
   if (!Object.keys(fields).length) return res.status(400).json({ error: 'Keine Felder angegeben' });
@@ -59,7 +59,7 @@ usersRouter.patch('/me', async (req, res) => {
 // Passwort ändern
 usersRouter.post('/me/password', async (req, res) => {
   const parsed = passwordSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: parsed.error.errors[0].message });
+  if (!parsed.success) return res.status(400).json({ requestId: req.id });
 
   const { currentPassword, newPassword } = parsed.data;
 

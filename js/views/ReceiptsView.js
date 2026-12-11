@@ -1,4 +1,5 @@
 import { ScanReceiptView } from './ScanReceiptView.js';
+import { recordSubmission } from '../BookkeepingApi.js';
 import { InputValidator } from '../security/InputValidator.js';
 
 export class ReceiptsView {
@@ -12,10 +13,9 @@ export class ReceiptsView {
         <h2 data-t="receipts"></h2>
         <div style="display:flex;gap:8px">
           <button class="btn btn-outline btn-sm" id="btn-scan-receipt">📷 Scannen</button>
-          <button class="btn btn-primary" id="upload-receipt-btn" data-t="upload"></button>
+          <button class="btn btn-primary" id="upload-receipt-btn" data-t="api_add_receipt"></button>
         </div>
       </div>
-      <p class="note-banner" data-t="gobd_note"></p>
       <table class="data-table">
         <thead><tr>
           <th data-t="col_date"></th>
@@ -23,7 +23,7 @@ export class ReceiptsView {
           <th>Kategorie</th>
           <th data-t="col_amount"></th>
           <th>MwSt</th>
-          <th data-t="col_receipt"></th>
+          <th data-t="api_note"></th>
         </tr></thead>
         <tbody>
           ${receipts.map(r => `
@@ -32,8 +32,8 @@ export class ReceiptsView {
               <td>${InputValidator.sanitize(r.vendor || r.desc || '—')}</td>
               <td>${InputValidator.sanitize(r.category || '—')}</td>
               <td>${app.fmt(r.amount)}</td>
-              <td>${r.vat_rate ?? r.vatRate ?? '—'} %</td>
-              <td><span class="file-chip">📎 ${InputValidator.sanitize(r.filename || '—')}</span></td>
+              <td>${r.vatRate} %</td>
+              <td>${InputValidator.sanitize(r.note || '—')}</td>
             </tr>`).join('') || `<tr><td colspan="6" class="empty-state">Noch keine Belege — jetzt scannen!</td></tr>`}
         </tbody>
       </table>`;
@@ -51,21 +51,28 @@ export class ReceiptsView {
 
   _openScanner() {
     const container = document.getElementById('view-container');
-    new ScanReceiptView(this.app, container).render();
+    this.scanner = new ScanReceiptView(this.app, container);
+    this.scanner.render();
+  }
+
+  beforeLeave() {
+    this.scanner?.dispose();
+    this.scanner = null;
   }
 
   _openUpload() {
     const { app } = this;
+    const submit = recordSubmission(app.api, 'receipts');
     app.modal.open({
-      title: app.tr('upload'),
+      title: app.tr('api_add_receipt'),
       body: `
         <div class="form-grid">
           <label class="form-label">Lieferant</label>
-          <input class="form-input" name="vendor" type="text" maxlength="200">
+          <input class="form-input" name="vendor" type="text" maxlength="200" required>
           <label class="form-label" data-t="col_date"></label>
-          <input class="form-input" name="date" type="date" value="${new Date().toISOString().slice(0, 10)}">
+          <input class="form-input" name="date" type="date" value="${new Date().toISOString().slice(0, 10)}" required>
           <label class="form-label">Bruttobetrag (€)</label>
-          <input class="form-input" name="amount" type="number" step="0.01">
+          <input class="form-input" name="amount" type="number" min="0.01" max="9999999" step="0.01" required>
           <label class="form-label">MwSt</label>
           <select class="form-input" name="vatRate">
             <option value="19">19 %</option>
@@ -74,17 +81,19 @@ export class ReceiptsView {
           </select>
         </div>`,
       submitLabel: app.tr('book'),
-      onSubmit: () => {
-        app.state.push('receipts', {
-          date: app.modal.val('date'),
-          vendor: app.modal.val('vendor'),
-          amount: parseFloat(app.modal.val('amount')),
-          vatRate: parseInt(app.modal.val('vatRate'), 10),
-          category: 'Sonstiges',
-        });
+      onSubmit: () => submit({
+        date: app.modal.val('date'),
+        vendor: app.modal.val('vendor'),
+        amount: Number(app.modal.val('amount')),
+        vatRate: Number(app.modal.val('vatRate')),
+        category: 'Sonstiges',
+      }),
+      onSuccess: () => {
         app.modal.close();
+        app.toast.show(app.tr('api_receipt_saved'));
         app.navigate('receipts');
       },
+      onError: error => app.toast.show(app.errorMessage(error), 'error'),
     });
   }
 }

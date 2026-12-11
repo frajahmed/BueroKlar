@@ -1,6 +1,14 @@
 # Nur für lokale Entwicklung: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
 # Legt einen Demo-Nutzer an. Gehört nie in eine Produktivumgebung.
 services:
+  nginx:
+    ports: !override
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./nginx/nginx.dev.conf:/etc/nginx/nginx.conf:ro
+  api:
+    environment:
+      CORS_ORIGIN: http://localhost:8080
   postgres:
     volumes:
       - ./api/db/seed.sql:/docker-entrypoint-initdb.d/03_seed.sql:ro
