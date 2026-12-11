@@ -8,6 +8,23 @@ export const LANGS = {
 };
 
 const de = {
+  api_password_format: 'Das Passwort braucht mindestens einen Großbuchstaben und eine Zahl.',
+  api_session_expired: 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',
+  api_loading: 'Daten werden geladen …',
+  api_retry: 'Erneut versuchen',
+  api_request_id: 'Anfrage-ID',
+  api_offline: 'Die Verbindung zum Server ist unterbrochen.',
+  api_invalid: 'Bitte prüfe deine Eingaben.',
+  api_forbidden: 'Für diese Aktion fehlt die Berechtigung.',
+  api_conflict: 'Die Anfrage konnte noch nicht bestätigt werden. Bitte versuche es erneut.',
+  api_rate_limit: 'Zu viele Anfragen. Bitte warte einen Moment.',
+  api_error: 'Die Anfrage ist fehlgeschlagen.',
+  api_add_receipt: 'Beleg erfassen',
+  api_note: 'Notiz',
+  api_receipt_saved: 'Beleg gespeichert.',
+  api_kasse_preview: 'Kassenvorschau. Vorgänge werden nur simuliert.',
+  api_kasse_total: 'Simulierter Zahlbetrag',
+  api_stb_unavailable: 'Die Freigabe von Mandantendaten ist noch nicht verfügbar.',
   // Auth
   sign_in: 'Anmelden', sign_up: 'Registrieren',
   login_sub: 'Willkommen zurück',
@@ -147,6 +164,23 @@ const de = {
 };
 
 const en = {
+  api_password_format: 'Use at least one uppercase letter and one number.',
+  api_session_expired: 'Your session has expired. Please sign in again.',
+  api_loading: 'Loading data …',
+  api_retry: 'Try again',
+  api_request_id: 'Request ID',
+  api_offline: 'The connection to the server was interrupted.',
+  api_invalid: 'Please check your entries.',
+  api_forbidden: 'You do not have permission for this action.',
+  api_conflict: 'The request could not be confirmed yet. Please try again.',
+  api_rate_limit: 'Too many requests. Please wait a moment.',
+  api_error: 'The request failed.',
+  api_add_receipt: 'Record receipt',
+  api_note: 'Note',
+  api_receipt_saved: 'Receipt saved.',
+  api_kasse_preview: 'Cash register preview. Transactions are simulated.',
+  api_kasse_total: 'Simulated payment amount',
+  api_stb_unavailable: 'Sharing client records is not yet available.',
   sign_in: 'Sign in', sign_up: 'Sign up',
   login_sub: 'Welcome back',
   register_sub: 'Create your account',
