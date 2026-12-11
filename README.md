@@ -1,60 +1,45 @@
 # BüroKlar
 
-**Buchhaltungssoftware für Freiberufler & KMU in Deutschland**
-
-EÜR, Rechnungen, Belege, Lohnabrechnung, XRechnung, GoBD-konform.
-
-## Projektstruktur
-
-```
-index.html          Einstiegspunkt (ES-Module, kein Build-Schritt nötig)
-i18n/
-  translations.js   Übersetzungen (DE, EN, FR, AR, TR, UK)
-js/
-  App.js            Haupt-Controller: Auth, Navigation, Routing
-  I18n.js           Sprachhelfer
-  State.js          State-Management mit Tenant-Isolation (bk_{tenantId}_{key})
-  components/       Modal, Toast
-  models/           Invoice, Employee, Contract
-  views/            Dashboard, Rechnungen, Belege, Mitarbeiter, Lohn, Kasse,
-                    Verträge, Steuerberater, Integrationen, Rollen
-```
+Buchhaltungs-App für Freiberufler und KMU in Deutschland. Das Frontend nutzt ES-Module und benötigt keinen Build-Schritt.
 
 ## Lokale Entwicklung
 
-Kein Build-Schritt — einfach `index.html` über einen lokalen Webserver öffnen:
+1. Kopiere `.env.example` nach `.env` und setze eigene Werte für `DB_PASSWORD`, `APP_DB_PASSWORD`, `REDIS_PASSWORD`, `JWT_SECRET` und `BACKUP_PASSPHRASE`.
+2. Starte die lokale Docker-Compose-Konfiguration.
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d
+   ```
+
+3. Öffne [BüroKlar](http://localhost:8080) und lege ein Testkonto an. Der Entwicklungsproxy ist an die lokale Loopback-Adresse gebunden. Die Compose-Produktionskonfiguration benötigt TLS-Zertifikate im Verzeichnis `nginx/ssl` und eine passende `CORS_ORIGIN`.
+
+PostgreSQL führt `api/db/init.sql` nur bei einem leeren Datenvolume aus. Für eine vorhandene Phase-0-Datenbank ergänzt `api/db/001_employee_employment_type.sql` die Beschäftigungsart. Führe das SQL als Datenbank-Owner aus. Sichere vorhandene Daten vor einem vollständigen Neuaufsetzen.
+
+Für OCR auf dem Gerät stellt `scripts/vendor-ocr.sh` die Dateien unter `vendor/tesseract` bereit. Beim Speichern sendet das Frontend die geprüften Text- und Betragsfelder an die API. Das Belegbild bleibt auf dem Gerät.
+
+## Datenspeicherung und Rollen
+
+PostgreSQL ist die Datenquelle für Nutzerkonten, Belege, Rechnungen und Mitarbeiter. Fach- und Sitzungsdaten werden im Browser nur für die aktive Sitzung gehalten. Die Spracheinstellung wird lokal gespeichert. Frühere Browserdaten bleiben im jeweiligen Browserprofil und werden durch die API-Anbindung nicht importiert.
+
+| Rolle | Zugriff im angebundenen Frontend |
+| --- | --- |
+| Inhaber | Dashboard, Belege, Rechnungen und Mitarbeiter |
+| Buchhalter | Dashboard, Belege und Rechnungen |
+| Mitarbeiter | Belege |
+| Steuerberater | Portal ohne Fachdateneinsicht |
+
+Kasse, Verträge und Lohnvorschau sind in dieser Ausbaustufe Vorschauen. Originalbelegarchivierung und fachlicher Zugriff für zugewiesene Steuerberater stehen auf der [Roadmap](docs/ROADMAP.md).
+
+## Tests
 
 ```bash
-# Python
-python -m http.server 8080
-
-# Node
-npx serve .
+node --test tests/*.test.js
+cd api
+npm ci
+npm test
 ```
 
-Dann: http://localhost:8080
-
-## Datenisolation
-
-Alle Mandanten-Daten werden unter `bk_{tenantId}_{key}` im localStorage gespeichert.  
-Jeder Nutzer erhält beim Registrieren eine eindeutige `tenantId`.  
-Ein Nutzer sieht ausschließlich seine eigenen Daten — vollständige Trennung ohne Backend.
-
-## Rollen & Berechtigungen
-
-| Rolle        | Zugriff                                              |
-|--------------|------------------------------------------------------|
-| Inhaber      | Alle Bereiche                                        |
-| Mitarbeiter  | Dashboard, Belege, Kasse                             |
-| Buchhalter   | Rechnungen, Belege, Berichte                         |
-| Steuerberater| Nur zugewiesene Mandanten (StB-Ansicht)              |
-
-## Compliance
-
-- **GoBD**: Revisionssichere Archivierung, Unveränderbarkeit, Nachvollziehbarkeit
-- **XRechnung / ZUGFeRD**: Pflicht-E-Rechnungsformate seit 01.01.2025
-- **DSGVO**: Lokale Datenspeicherung, keine Drittanbieter ohne Einwilligung
-- **UStVA**: Automatische Berechnung (Zahllast = USt − Vorsteuer)
+Die CI führt den API-Integrationstest zusätzlich mit PostgreSQL 16, Redis und der Datenbankrolle `bk_app` aus.
 
 ## Lizenz
 
