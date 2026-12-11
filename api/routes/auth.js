@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { browserSession, clearRefreshCookie, readRefreshCookie, sendSession } from '../lib/browserSession.js';
 import bcrypt from 'bcrypt';
 import { z } from 'zod';
 import { db, redis } from '../lib/clients.js';
@@ -17,6 +18,8 @@ const authLimiter = limiter({
   skipSuccessfulRequests: true,
   message: { error: 'Zu viele Fehlversuche. Bitte später erneut versuchen.' },
 });
+
+authRouter.use(browserSession);
 
 const refreshLimiter = limiter({ name: 'refresh', windowMs: 60_000, limit: 30 });
 
@@ -37,7 +40,7 @@ const loginSchema = z.object({
 
 authRouter.post('/register', authLimiter, async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: parsed.error.errors[0].message });
+  if (!parsed.success) return res.status(400).json({ requestId: req.id });
 
   const { email, password, name, role, branch } = parsed.data;
 
@@ -64,7 +67,7 @@ authRouter.post('/register', authLimiter, async (req, res) => {
   const tokens = issueTokens(user);
   await storeRefreshToken(user.id, tokens.refreshToken);
 
-  res.status(201).json({ user: safeUser(user), ...tokens });
+  sendSession(req, res.status(201), safeUser(user), tokens);
 });
 
 authRouter.post('/login', authLimiter, async (req, res) => {
@@ -117,16 +120,15 @@ authRouter.post('/login', authLimiter, async (req, res) => {
 
   const tokens = issueTokens(user);
   await storeRefreshToken(user.id, tokens.refreshToken);
-  res.json({ user: safeUser(user), ...tokens });
+  sendSession(req, res, safeUser(user), tokens);
 });
 
 authRouter.post('/refresh', refreshLimiter, async (req, res) => {
-  const { refreshToken } = req.body ?? {};
+  const refreshToken = req.browserSession ? readRefreshCookie(req) : req.body?.refreshToken;
   if (typeof refreshToken !== 'string') return res.status(401).json({ error: 'Kein Refresh-Token' });
 
-  let payload;
-  try { payload = verifyRefreshToken(refreshToken); }
-  catch { return res.status(401).json({ error: 'Ungültiger Token' }); }
+  const payload = tryVerifyRefreshToken(refreshToken);
+  if (!payload) return res.status(401).json({ requestId: req.id });
 
   const stored = await redis.get(`refresh:${payload.sub}`);
   if (stored !== refreshToken) return res.status(401).json({ error: 'Token ungültig oder abgelaufen' });
@@ -139,20 +141,36 @@ authRouter.post('/refresh', refreshLimiter, async (req, res) => {
 
   const user = result.rows[0];
   const tokens = issueTokens(user);
-  await storeRefreshToken(user.id, tokens.refreshToken);
-  res.json({ user: safeUser(user), ...tokens });
+  const rotated = await redis.eval(
+    "if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end return redis.call('SET', KEYS[1], ARGV[2], 'KEEPTTL') and 1",
+    { keys: [`refresh:${user.id}`], arguments: [refreshToken, tokens.refreshToken] },
+  );
+  if (!rotated) return res.status(401).json({ requestId: req.id });
+  sendSession(req, res, safeUser(user), tokens);
 });
 
 authRouter.post('/logout', async (req, res) => {
-  const { refreshToken } = req.body ?? {};
+  const refreshToken = req.browserSession ? readRefreshCookie(req) : req.body?.refreshToken;
   if (typeof refreshToken === 'string') {
-    try {
-      const payload = verifyRefreshToken(refreshToken);
-      await redis.del(`refresh:${payload.sub}`);
-    } catch { /* Token bereits abgelaufen */ }
+    const payload = tryVerifyRefreshToken(refreshToken);
+    if (payload) {
+      await redis.eval(
+        "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end return 0",
+        { keys: [`refresh:${payload.sub}`], arguments: [refreshToken] },
+      );
+    }
   }
+  if (req.browserSession) clearRefreshCookie(res);
   res.json({ ok: true });
 });
+
+function tryVerifyRefreshToken(token) {
+  try {
+    return verifyRefreshToken(token);
+  } catch {
+    return null;
+  }
+}
 
 function issueTokens(user) {
   return { accessToken: signAccessToken(user), refreshToken: signRefreshToken(user) };

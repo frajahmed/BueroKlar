@@ -16,7 +16,7 @@ const receiptSchema = z.object({
   category: z.string().min(1).max(100).trim(),
   amount:   z.number().positive().max(9_999_999),
   vatRate:  vatRateSchema,
-  date:     z.string().date().optional(),
+  date:     z.iso.date().optional(),
   note:     z.string().max(500).trim().optional(),
 });
 
@@ -30,7 +30,7 @@ receiptsRouter.get('/', parsePagination(paginationSchema), async (req, res) => {
   const rows = await withTenant(req.tenantId, async tx => {
     const result = await tx.query(
       `SELECT * FROM receipts WHERE tenant_id = $1 AND deleted_at IS NULL
-       ORDER BY date DESC, created_at DESC LIMIT $2 OFFSET $3`,
+       ORDER BY date DESC, created_at DESC, id LIMIT $2 OFFSET $3`,
       [req.tenantId, limit + 1, offset],
     );
     return result.rows;

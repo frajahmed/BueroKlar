@@ -14,10 +14,11 @@ const employeeSchema = z.object({
   firstName:   z.string().min(1).max(100).trim(),
   lastName:    z.string().min(1).max(100).trim(),
   email:       z.string().email().toLowerCase().optional(),
-  startDate:   z.string().date(),
+  startDate:   z.iso.date(),
   salaryGross: z.number().positive().max(999_999),
   taxClass:    z.number().int().min(1).max(6),
   position:    z.string().max(200).trim().optional(),
+  type:        z.enum(['fulltime', 'parttime', 'minijob']).optional(),
 });
 
 const payrollSchema = z.object({
@@ -32,18 +33,18 @@ const payrollSchema = z.object({
 
 const COLUMN_BY_FIELD = {
   firstName: 'first_name', lastName: 'last_name', email: 'email', startDate: 'start_date',
-  salaryGross: 'salary_gross', taxClass: 'tax_class', position: 'position',
+  salaryGross: 'salary_gross', taxClass: 'tax_class', position: 'position', type: 'employment_type',
 };
 
 // Die verschlüsselte IBAN gehört nie in eine Listen- oder Detailantwort.
-const EMPLOYEE_COLUMNS = 'id, first_name, last_name, email, position, salary_gross, tax_class, start_date, created_at, updated_at';
+const EMPLOYEE_COLUMNS = 'id, first_name, last_name, email, position, employment_type, salary_gross, tax_class, start_date, created_at, updated_at';
 
 employeesRouter.get('/', parsePagination(paginationSchema), async (req, res) => {
   const { limit, offset } = req.page;
   const rows = await withTenant(req.tenantId, async tx => {
     const result = await tx.query(
       `SELECT ${EMPLOYEE_COLUMNS} FROM employees WHERE tenant_id = $1 AND deleted_at IS NULL
-       ORDER BY last_name, first_name LIMIT $2 OFFSET $3`,
+       ORDER BY last_name, first_name, id LIMIT $2 OFFSET $3`,
       [req.tenantId, limit + 1, offset],
     );
     return result.rows;
@@ -67,14 +68,14 @@ employeesRouter.post('/', idempotency, async (req, res) => {
   const parsed = employeeSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
 
-  const { firstName, lastName, email, startDate, salaryGross, taxClass, position } = parsed.data;
+  const { firstName, lastName, email, startDate, salaryGross, taxClass, position, type } = parsed.data;
 
   const employee = await withTenant(req.tenantId, async tx => {
     const inserted = await tx.query(
-      `INSERT INTO employees (tenant_id, first_name, last_name, email, start_date, salary_gross, tax_class, position)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+      `INSERT INTO employees (tenant_id, first_name, last_name, email, start_date, salary_gross, tax_class, position, employment_type)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
        RETURNING ${EMPLOYEE_COLUMNS}`,
-      [req.tenantId, firstName, lastName, email ?? null, startDate, salaryGross, taxClass, position ?? null],
+      [req.tenantId, firstName, lastName, email ?? null, startDate, salaryGross, taxClass, position ?? null, type ?? null],
     );
     await recordAudit(tx, req, 'create', 'employee', inserted.rows[0].id);
     return inserted.rows[0];
