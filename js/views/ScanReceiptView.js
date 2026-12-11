@@ -1,14 +1,19 @@
-import { api } from '../api.js';
-import { tr } from '../i18n.js';
-import { InputValidator } from '../security/InputValidator.js';
+import { recognizeText } from '../scanner/ocr.js';
+import { parseReceiptText } from '../scanner/receiptParser.js';
+
+const CATEGORIES = ['Bürobedarf', 'Bewirtung', 'Reise', 'Software', 'Marketing', 'Sonstiges'];
+
+const CONFIDENCE_HINTS = {
+  high:   { css: 'ok',     text: '✓ Automatisch erkannt — bitte kurz prüfen' },
+  medium: { css: 'medium', text: '~ Einige Felder bitte prüfen' },
+  low:    { css: 'warn',   text: '⚠ Bitte alle Felder prüfen — Lesbarkeit war gering' },
+};
 
 export class ScanReceiptView {
-  constructor(container, onSaved) {
+  constructor(app, container) {
+    this.app = app;
     this.container = container;
-    this.onSaved = onSaved;   // Callback nach erfolgreichem Speichern
     this.stream = null;
-    this.capturedBlob = null;
-    this.extracted = null;
   }
 
   render() {
@@ -19,124 +24,105 @@ export class ScanReceiptView {
           <h2 class="scan-title">Beleg scannen</h2>
         </div>
 
-        <div class="scan-steps">
-          <!-- Schritt 1: Quelle wählen -->
-          <div id="step-source" class="scan-step">
-            <p class="scan-hint">Wähle, wie du den Beleg erfassen möchtest:</p>
-            <div class="scan-source-buttons">
-              <button class="btn btn-dark" id="btn-camera">
-                <span>📷</span> Kamera öffnen
-              </button>
-              <button class="btn btn-outline" id="btn-upload">
-                <span>📁</span> Bild hochladen
-              </button>
-              <input type="file" id="file-input" accept="image/*" style="display:none">
-            </div>
-          </div>
+        <p class="scan-privacy">Die Texterkennung läuft komplett auf diesem Gerät. Das Foto wird nirgendwohin gesendet.</p>
 
-          <!-- Schritt 2: Kamera-Vorschau -->
-          <div id="step-camera" class="scan-step" style="display:none">
-            <div class="camera-frame">
-              <video id="camera-video" autoplay playsinline muted></video>
-              <div class="camera-overlay">
-                <div class="camera-guide">Beleg zentrieren</div>
-              </div>
-            </div>
-            <div class="scan-actions">
-              <button class="btn btn-outline btn-sm" id="btn-cancel-camera">Abbrechen</button>
-              <button class="btn btn-dark" id="btn-capture">Foto aufnehmen</button>
-            </div>
+        <div id="step-source" class="scan-step">
+          <div class="scan-source-buttons">
+            <button class="btn btn-dark" id="btn-camera">📷 Kamera öffnen</button>
+            <button class="btn btn-outline" id="btn-upload">📁 Bild hochladen</button>
+            <input type="file" id="file-input" accept="image/*" hidden>
           </div>
+        </div>
 
-          <!-- Schritt 3: Bildvorschau + KI-Analyse -->
-          <div id="step-preview" class="scan-step" style="display:none">
-            <div class="preview-layout">
-              <div class="preview-image-wrap">
-                <img id="preview-img" alt="Belegvorschau">
-                <button class="btn btn-outline btn-sm" id="btn-retake" style="margin-top:8px">Neu aufnehmen</button>
+        <div id="step-camera" class="scan-step" hidden>
+          <div class="camera-frame">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <div class="camera-overlay"><div class="camera-guide">Beleg im Bild zentrieren</div></div>
+          </div>
+          <div class="scan-actions">
+            <button class="btn btn-outline btn-sm" id="btn-cancel-camera">Abbrechen</button>
+            <button class="btn btn-dark" id="btn-capture">Foto aufnehmen</button>
+          </div>
+        </div>
+
+        <div id="step-preview" class="scan-step" hidden>
+          <div class="preview-layout">
+            <div class="preview-image-wrap">
+              <img id="preview-img" alt="Vorschau des Belegs">
+            </div>
+            <div class="preview-analysis">
+              <div id="analysis-loading" class="analysis-loading">
+                <div class="spinner"></div>
+                <span id="analysis-status">Text wird erkannt…</span>
               </div>
-              <div class="preview-analysis">
-                <div id="analysis-loading" class="analysis-loading">
-                  <div class="spinner"></div>
-                  <span>KI analysiert den Beleg…</span>
+              <div id="analysis-form" hidden>
+                <div class="confidence-badge" id="confidence-badge"></div>
+                <div class="form-group">
+                  <label for="f-vendor">Lieferant</label>
+                  <input type="text" id="f-vendor" maxlength="200">
                 </div>
-                <div id="analysis-form" style="display:none">
-                  <div class="confidence-badge" id="confidence-badge"></div>
+                <div class="form-group">
+                  <label for="f-category">Kategorie</label>
+                  <select id="f-category">
+                    ${CATEGORIES.map(c => `<option>${c}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="form-row">
                   <div class="form-group">
-                    <label>Lieferant</label>
-                    <input type="text" id="f-vendor" maxlength="200">
+                    <label for="f-amount">Bruttobetrag (€)</label>
+                    <input type="number" id="f-amount" step="0.01" min="0" max="9999999">
                   </div>
                   <div class="form-group">
-                    <label>Kategorie</label>
-                    <select id="f-category">
-                      <option>Bürobedarf</option>
-                      <option>Bewirtung</option>
-                      <option>Reise</option>
-                      <option>Software</option>
-                      <option>Marketing</option>
-                      <option>Sonstiges</option>
+                    <label for="f-vat">MwSt</label>
+                    <select id="f-vat">
+                      <option value="19">19 %</option>
+                      <option value="7">7 %</option>
+                      <option value="0">0 %</option>
                     </select>
                   </div>
-                  <div class="form-row">
-                    <div class="form-group">
-                      <label>Bruttobetrag (€)</label>
-                      <input type="number" id="f-amount" step="0.01" min="0" max="9999999">
-                    </div>
-                    <div class="form-group">
-                      <label>MwSt</label>
-                      <select id="f-vat">
-                        <option value="19">19 %</option>
-                        <option value="7">7 %</option>
-                        <option value="0">0 %</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label>Datum</label>
-                    <input type="date" id="f-date">
-                  </div>
-                  <div class="form-group">
-                    <label>Notiz</label>
-                    <input type="text" id="f-note" maxlength="500">
-                  </div>
-                  <div id="analysis-error" class="scan-error" style="display:none"></div>
-                  <div class="scan-actions">
-                    <button class="btn btn-outline btn-sm" id="btn-retake2">Neu aufnehmen</button>
-                    <button class="btn btn-sage" id="btn-save">Beleg speichern</button>
-                  </div>
                 </div>
-                <div id="analysis-fail" class="scan-error" style="display:none">
-                  Analyse fehlgeschlagen. Bitte erneut versuchen.
+                <div class="form-group">
+                  <label for="f-date">Datum</label>
+                  <input type="date" id="f-date">
+                </div>
+                <div class="form-group">
+                  <label for="f-note">Notiz</label>
+                  <input type="text" id="f-note" maxlength="500">
+                </div>
+                <div id="analysis-error" class="scan-error" hidden></div>
+                <div class="scan-actions">
+                  <button class="btn btn-outline btn-sm" id="btn-retake">Neu aufnehmen</button>
+                  <button class="btn btn-sage" id="btn-save">Beleg speichern</button>
                 </div>
               </div>
+              <div id="analysis-fail" class="scan-error" hidden></div>
+              <button class="btn btn-outline btn-sm" id="btn-retake-fail" hidden>Neu aufnehmen</button>
             </div>
           </div>
         </div>
-      </div>
-    `;
+      </div>`;
 
     this.bindEvents();
   }
 
-  bindEvents() {
-    this.container.querySelector('#scan-back').onclick = () => {
-      this.cleanup();
-      this.onSaved(null);   // null = zurück ohne zu speichern
-    };
+  $(selector) { return this.container.querySelector(selector); }
 
-    this.container.querySelector('#btn-camera').onclick = () => this.startCamera();
-    this.container.querySelector('#btn-upload').onclick = () => {
-      this.container.querySelector('#file-input').click();
+  bindEvents() {
+    this.$('#scan-back').onclick = () => this.close();
+    this.$('#btn-camera').onclick = () => this.startCamera();
+    this.$('#btn-upload').onclick = () => this.$('#file-input').click();
+    this.$('#file-input').onchange = event => {
+      const file = event.target.files[0];
+      if (file) this.analyze(file);
     };
-    this.container.querySelector('#file-input').onchange = (e) => {
-      const file = e.target.files[0];
-      if (file) this.handleFile(file);
-    };
+    this.$('#btn-retake').onclick = () => this.reset();
+    this.$('#btn-retake-fail').onclick = () => this.reset();
+    this.$('#btn-save').onclick = () => this.save();
   }
 
-  showStep(id) {
-    ['step-source', 'step-camera', 'step-preview'].forEach(s => {
-      this.container.querySelector(`#${s}`).style.display = s === id ? '' : 'none';
+  showStep(stepId) {
+    ['step-source', 'step-camera', 'step-preview'].forEach(id => {
+      this.$(`#${id}`).hidden = id !== stepId;
     });
   }
 
@@ -145,18 +131,20 @@ export class ScanReceiptView {
       this.stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
       });
-      const video = this.container.querySelector('#camera-video');
-      video.srcObject = this.stream;
-      this.showStep('step-camera');
-
-      this.container.querySelector('#btn-capture').onclick = () => this.capture(video);
-      this.container.querySelector('#btn-cancel-camera').onclick = () => {
-        this.stopCamera();
-        this.showStep('step-source');
-      };
     } catch {
-      alert('Kamerazugriff verweigert. Bitte Berechtigung erteilen oder Bild hochladen.');
+      this.app.toast.show('Kein Kamerazugriff. Bitte Berechtigung erteilen oder ein Bild hochladen.', 'error');
+      return;
     }
+
+    const video = this.$('#camera-video');
+    video.srcObject = this.stream;
+    this.showStep('step-camera');
+
+    this.$('#btn-capture').onclick = () => this.capture(video);
+    this.$('#btn-cancel-camera').onclick = () => {
+      this.stopCamera();
+      this.showStep('step-source');
+    };
   }
 
   capture(video) {
@@ -165,128 +153,93 @@ export class ScanReceiptView {
     canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0);
     this.stopCamera();
-    canvas.toBlob(blob => this.handleFile(blob, 'image/jpeg'), 'image/jpeg', 0.92);
+    canvas.toBlob(blob => this.analyze(blob), 'image/jpeg', 0.92);
   }
 
   stopCamera() {
-    if (this.stream) {
-      this.stream.getTracks().forEach(t => t.stop());
-      this.stream = null;
-    }
+    this.stream?.getTracks().forEach(track => track.stop());
+    this.stream = null;
   }
 
-  handleFile(file, overrideMime) {
-    const mimeType = overrideMime || file.type;
-    this.capturedBlob = file;
-
-    const url = URL.createObjectURL(file);
-    this.container.querySelector('#preview-img').src = url;
+  async analyze(imageBlob) {
+    this.revokePreview();
+    this.previewUrl = URL.createObjectURL(imageBlob);
+    this.$('#preview-img').src = this.previewUrl;
     this.showStep('step-preview');
-    this.container.querySelector('#analysis-loading').style.display = 'flex';
-    this.container.querySelector('#analysis-form').style.display = 'none';
-    this.container.querySelector('#analysis-fail').style.display = 'none';
 
-    this.container.querySelector('#btn-retake').onclick = () => this.reset();
+    this.$('#analysis-loading').hidden = false;
+    this.$('#analysis-form').hidden = true;
+    this.$('#analysis-fail').hidden = true;
+    this.$('#btn-retake-fail').hidden = true;
 
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      // base64 ohne Data-URL-Präfix
-      const base64 = e.target.result.split(',')[1];
-      await this.analyze(base64, mimeType);
-    };
-    reader.readAsDataURL(file);
+    try {
+      const text = await recognizeText(imageBlob, progress => {
+        this.$('#analysis-status').textContent = `Text wird erkannt… ${Math.round(progress * 100)} %`;
+      });
+      this.fillForm(parseReceiptText(text));
+      this.$('#analysis-form').hidden = false;
+    } catch {
+      this.$('#analysis-fail').textContent = 'Der Beleg konnte nicht gelesen werden. Bitte erneut aufnehmen oder die Felder manuell ausfüllen.';
+      this.$('#analysis-fail').hidden = false;
+      this.$('#btn-retake-fail').hidden = false;
+    } finally {
+      this.$('#analysis-loading').hidden = true;
+    }
   }
 
-  async analyze(imageData, mimeType) {
-    const result = await api.post('/api/scan', { imageData, mimeType }).catch(() => null);
+  fillForm(parsed) {
+    this.$('#f-vendor').value = parsed.vendor ?? '';
+    this.$('#f-category').value = parsed.category;
+    this.$('#f-amount').value = parsed.amount ?? '';
+    this.$('#f-vat').value = String(parsed.vatRate);
+    this.$('#f-date').value = parsed.date ?? '';
+    this.$('#f-note').value = parsed.note ?? '';
 
-    this.container.querySelector('#analysis-loading').style.display = 'none';
+    const hint = CONFIDENCE_HINTS[parsed.confidence];
+    const badge = this.$('#confidence-badge');
+    badge.textContent = hint.text;
+    badge.className = `confidence-badge ${hint.css}`;
+  }
 
-    if (!result?.extracted) {
-      this.container.querySelector('#analysis-fail').style.display = 'block';
+  save() {
+    const vendor = this.$('#f-vendor').value.trim();
+    const amount = parseFloat(this.$('#f-amount').value);
+    const vatRate = parseInt(this.$('#f-vat').value, 10);
+
+    if (!vendor || !(amount > 0)) {
+      const errorBox = this.$('#analysis-error');
+      errorBox.textContent = 'Lieferant und Betrag sind erforderlich.';
+      errorBox.hidden = false;
       return;
     }
 
-    const e = result.extracted;
-    this.extracted = e;
+    this.app.state.push('receipts', {
+      vendor,
+      category: this.$('#f-category').value,
+      amount,
+      vatRate,
+      net: Math.round((amount / (1 + vatRate / 100)) * 100) / 100,
+      date: this.$('#f-date').value || new Date().toISOString().slice(0, 10),
+      note: this.$('#f-note').value.trim() || null,
+    });
 
-    this.fillForm(e);
-    this.container.querySelector('#analysis-form').style.display = 'block';
-
-    // Confidence-Hinweis
-    const badge = this.container.querySelector('#confidence-badge');
-    if (e.confidence === 'low') {
-      badge.textContent = '⚠ Bitte alle Felder prüfen — Lesbarkeit war gering';
-      badge.className = 'confidence-badge warn';
-    } else if (e.confidence === 'medium') {
-      badge.textContent = '~ Einige Felder bitte prüfen';
-      badge.className = 'confidence-badge medium';
-    } else {
-      badge.textContent = '✓ Automatisch erkannt — bitte kurz prüfen';
-      badge.className = 'confidence-badge ok';
-    }
-
-    this.container.querySelector('#btn-retake2').onclick = () => this.reset();
-    this.container.querySelector('#btn-save').onclick = () => this.save();
-  }
-
-  fillForm(e) {
-    this.container.querySelector('#f-vendor').value = e.vendor ?? '';
-    const catSel = this.container.querySelector('#f-category');
-    if (e.category) {
-      [...catSel.options].forEach(o => { o.selected = o.text === e.category; });
-      if (![...catSel.options].some(o => o.selected)) catSel.value = 'Sonstiges';
-    }
-    this.container.querySelector('#f-amount').value = e.amount ?? '';
-    this.container.querySelector('#f-vat').value = e.vatRate ?? 19;
-    this.container.querySelector('#f-date').value = e.date ?? '';
-    this.container.querySelector('#f-note').value = e.note ?? '';
-  }
-
-  async save() {
-    const errBox = this.container.querySelector('#analysis-error');
-    errBox.style.display = 'none';
-
-    const payload = {
-      vendor:   InputValidator.sanitize(this.container.querySelector('#f-vendor').value.trim()),
-      category: this.container.querySelector('#f-category').value,
-      amount:   parseFloat(this.container.querySelector('#f-amount').value),
-      vatRate:  parseInt(this.container.querySelector('#f-vat').value, 10),
-      date:     this.container.querySelector('#f-date').value || undefined,
-      note:     InputValidator.sanitize(this.container.querySelector('#f-note').value.trim()) || undefined,
-    };
-
-    if (!payload.vendor || isNaN(payload.amount) || payload.amount <= 0) {
-      errBox.textContent = 'Lieferant und Betrag sind erforderlich.';
-      errBox.style.display = 'block';
-      return;
-    }
-
-    const saveBtn = this.container.querySelector('#btn-save');
-    saveBtn.disabled = true;
-    saveBtn.textContent = 'Speichert…';
-
-    const saved = await api.post('/api/receipts', payload).catch(() => null);
-
-    if (!saved) {
-      errBox.textContent = 'Speichern fehlgeschlagen. Bitte erneut versuchen.';
-      errBox.style.display = 'block';
-      saveBtn.disabled = false;
-      saveBtn.textContent = 'Beleg speichern';
-      return;
-    }
-
-    this.cleanup();
-    this.onSaved(saved);
+    this.app.toast.show('Beleg gespeichert');
+    this.close();
   }
 
   reset() {
-    this.capturedBlob = null;
-    this.extracted = null;
+    this.revokePreview();
     this.showStep('step-source');
   }
 
-  cleanup() {
+  revokePreview() {
+    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+    this.previewUrl = null;
+  }
+
+  close() {
     this.stopCamera();
+    this.revokePreview();
+    this.app.navigate('receipts');
   }
 }

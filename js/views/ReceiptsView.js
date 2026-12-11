@@ -50,22 +50,8 @@ export class ReceiptsView {
   }
 
   _openScanner() {
-    const { app } = this;
-    // Scanner-View übernimmt den kompletten Container
-    const container = document.querySelector('#main-content') || document.querySelector('.main');
-    if (!container) return;
-
-    const scanner = new ScanReceiptView(container, (saved) => {
-      if (saved) {
-        // Gespeicherter Beleg in State aufnehmen und View neu rendern
-        const receipts = app.state.get('receipts') || [];
-        app.state.set('receipts', [saved, ...receipts]);
-      }
-      // Zurück zur Belege-Übersicht
-      app.navigate('receipts');
-    });
-
-    scanner.render();
+    const container = document.getElementById('view-container');
+    new ScanReceiptView(this.app, container).render();
   }
 
   _openUpload() {
