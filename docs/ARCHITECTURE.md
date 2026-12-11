@@ -27,7 +27,7 @@ Drei unabhängige Schichten, jede für sich ausreichend:
 
 1. **Browser:** localStorage-Schlüssel tragen das Präfix `bk_{tenantId}_`.
 2. **API:** `requireTenant` prüft jede Anfrage, jede Query filtert auf `tenant_id`. Verstöße landen als `tenant_violation` im `security_log`.
-3. **Datenbank:** PostgreSQL Row Level Security.
+3. **Datenbank:** PostgreSQL Row Level Security. Die API verbindet sich als Rolle `bk_app` (kein Owner, kein Superuser), `FORCE ROW LEVEL SECURITY` ist gesetzt, und `withTenant()` setzt `app.current_tenant` pro Transaktion. Fehlt die Einstellung, sieht die Session keine Zeilen.
 
 Steuerberater sehen nur Mandanten aus `stb_assignments`. Ohne Eintrag ist ein Mandant unsichtbar. Zuweisen darf nur der Inhaber des Mandanten.
 
@@ -61,3 +61,13 @@ State.push        erst nach Bestätigung gespeichert (Mandanten-Präfix)
 
 - GoBD verlangt die Aufbewahrung des Originalbelegs. Aktuell wird nur der Datensatz gespeichert. Das Bild gehört verschlüsselt (AES-256-GCM) abgelegt, `receipts.file_path` ist dafür vorgesehen.
 - Texte im Scanner sind noch nicht über `tr()` übersetzt.
+
+## Backend
+
+- **Zustandslos:** Sitzungen, Rate Limits und Idempotenz liegen in Redis, nicht im Prozess. Dadurch lassen sich mehrere API-Instanzen betreiben.
+- **Anfrage:** Nginx (`X-Request-Id`) → Rate Limit → `requireAuth` → Nutzer-Limit → `requireTenant` → `requireRole` → Router → `withTenant` (Transaktion mit RLS) → `recordAudit`.
+- **Fehler:** Ein zentraler Handler loggt Details mit Request-ID (optional Sentry) und gibt nach außen nur die ID zurück.
+- **Unveränderbarkeit:** Die App-Rolle hat kein DELETE. Belege und Mitarbeiter werden über `deleted_at` archiviert, jede Änderung steht im `audit_log`.
+- **Betrieb:** `/api/health/live` für den Prozess, `/api/health/ready` für Datenbank und Redis, sauberes Beenden bei SIGTERM, Backup-Container mit Leseprüfung.
+
+Details zu offenen Punkten: `docs/ANALYSE.md`, Reihenfolge: `docs/ROADMAP.md`.
