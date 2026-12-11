@@ -1,4 +1,4 @@
-import { db } from '../server.js';
+import { db } from '../lib/clients.js';
 
 // Sicherheitsereignisse strukturiert loggen — für Audit-Trail und Anomalie-Erkennung.
 // Stack-Traces und interne Details niemals in security_log speichern.

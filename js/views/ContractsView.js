@@ -1,3 +1,5 @@
+import { InputValidator } from '../security/InputValidator.js';
+
 import { Contract } from '../models/Contract.js';
 
 export class ContractsView {
@@ -17,7 +19,7 @@ export class ContractsView {
         return days <= 30;
       }).map(c => `
         <div class="alert alert-warn">
-          <span data-t="contract_warn"></span>${c.partner}
+          <span data-t="contract_warn"></span>${InputValidator.sanitize(c.partner)}
           <button class="btn btn-xs btn-sage" data-t="extend"></button>
         </div>`).join('')}
       <table class="data-table">
@@ -31,8 +33,8 @@ export class ContractsView {
         <tbody>
           ${contracts.map(c => `
             <tr class="${Math.ceil((new Date(c.end)-new Date())/86400000)<=30?'row-warn':''}">
-              <td>${c.partner}</td>
-              <td>${c.type}</td>
+              <td>${InputValidator.sanitize(c.partner)}</td>
+              <td>${InputValidator.sanitize(c.type)}</td>
               <td>${app.fmtDate(c.start)}</td>
               <td>${app.fmtDate(c.end)}</td>
               <td>${app.fmt(c.monthlyValue)}</td>

@@ -1,4 +1,4 @@
-import { db } from '../server.js';
+import { db } from '../lib/clients.js';
 import { logSecurityEvent, extractIp } from './securityLog.js';
 
 export async function requireTenant(req, res, next) {

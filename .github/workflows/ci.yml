@@ -28,7 +28,7 @@ jobs:
       - run: npm run lint
         working-directory: api
 
-      - run: node --test tests/
+      - run: node --test tests/*.test.js
 
   test:
     name: Tests

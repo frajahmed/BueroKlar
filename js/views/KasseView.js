@@ -1,3 +1,5 @@
+import { InputValidator } from '../security/InputValidator.js';
+
 export class KasseView {
   constructor(app) { this.app = app; }
 
@@ -17,8 +19,8 @@ export class KasseView {
           <h3 data-t="products"></h3>
           <div class="product-grid">
             ${products.map(p => `
-              <button class="product-btn" data-price="${p.price}" data-name="${p.name}">
-                <span>${p.name}</span>
+              <button class="product-btn" data-price="${p.price}" data-name="${InputValidator.sanitize(p.name)}">
+                <span>${InputValidator.sanitize(p.name)}</span>
                 <span class="product-price">${app.fmt(p.price)}</span>
               </button>`).join('')}
           </div>
@@ -28,7 +30,7 @@ export class KasseView {
           <div class="cart-items" id="cart-items">
             ${cart.length ? cart.map(i => `
               <div class="cart-row">
-                <span>${i.name}</span>
+                <span>${InputValidator.sanitize(i.name)}</span>
                 <span>×${i.qty}</span>
                 <span>${app.fmt(i.price * i.qty)}</span>
               </div>`).join('') : `<p class="empty-state" data-t="tap_items"></p>`}

@@ -1,21 +1,24 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
 import { z } from 'zod';
-import { db, redis } from '../server.js';
+import { db, redis } from '../lib/clients.js';
 import { logSecurityEvent, extractIp } from '../middleware/securityLog.js';
+import { limiter } from '../lib/rateLimit.js';
+import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../lib/tokens.js';
 
 export const authRouter = Router();
 
 const BCRYPT_ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || '12');
 
-const authLimiter = rateLimit({
+const authLimiter = limiter({
+  name: 'auth',
   windowMs: 15 * 60_000,
-  max: 5,
+  limit: 5,
   skipSuccessfulRequests: true,
-  message: { error: 'Zu viele Fehlversuche. Konto für 15 Minuten gesperrt.' },
+  message: { error: 'Zu viele Fehlversuche. Bitte später erneut versuchen.' },
 });
+
+const refreshLimiter = limiter({ name: 'refresh', windowMs: 60_000, limit: 30 });
 
 const registerSchema = z.object({
   email:    z.string().email().max(254).transform(s => s.toLowerCase().trim()),
@@ -44,11 +47,18 @@ authRouter.post('/register', authLimiter, async (req, res) => {
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
-  const result = await db.query(`
-    INSERT INTO users (email, password_hash, name, role, branch)
-    VALUES ($1, $2, $3, $4, $5)
-    RETURNING id, email, name, role, branch, tenant_id
-  `, [email, passwordHash, name, role, branch || null]);
+  let result;
+  try {
+    result = await db.query(`
+      INSERT INTO users (email, password_hash, name, role, branch)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING id, email, name, role, branch, tenant_id
+    `, [email, passwordHash, name, role, branch || null]);
+  } catch (err) {
+    // Zwei gleichzeitige Registrierungen mit derselben E-Mail: gleiche Antwort wie oben.
+    if (err.code === '23505') return res.status(400).json({ error: 'Registrierung fehlgeschlagen' });
+    throw err;
+  }
 
   const user = result.rows[0];
   const tokens = issueTokens(user);
@@ -71,9 +81,9 @@ authRouter.post('/login', authLimiter, async (req, res) => {
   const user = result.rows[0];
 
   if (user?.locked_until && new Date(user.locked_until) > new Date()) {
-    const remaining = Math.ceil((new Date(user.locked_until) - Date.now()) / 60_000);
     logSecurityEvent('login_blocked', { userId: user.id, tenantId: user.tenant_id, ip: extractIp(req), email });
-    return res.status(403).json({ error: `Konto gesperrt für noch ${remaining} Minute(n)` });
+    // Gleiche Antwort wie bei falschem Passwort, sonst verrät die Sperre, dass das Konto existiert.
+    return res.status(401).json({ error: 'E-Mail oder Passwort falsch' });
   }
 
   // Hash läuft auch wenn user null ist — verhindert Timing-Angriff durch Early-Return.
@@ -110,12 +120,12 @@ authRouter.post('/login', authLimiter, async (req, res) => {
   res.json({ user: safeUser(user), ...tokens });
 });
 
-authRouter.post('/refresh', async (req, res) => {
-  const { refreshToken } = req.body;
-  if (!refreshToken) return res.status(401).json({ error: 'Kein Refresh-Token' });
+authRouter.post('/refresh', refreshLimiter, async (req, res) => {
+  const { refreshToken } = req.body ?? {};
+  if (typeof refreshToken !== 'string') return res.status(401).json({ error: 'Kein Refresh-Token' });
 
   let payload;
-  try { payload = jwt.verify(refreshToken, process.env.JWT_SECRET); }
+  try { payload = verifyRefreshToken(refreshToken); }
   catch { return res.status(401).json({ error: 'Ungültiger Token' }); }
 
   const stored = await redis.get(`refresh:${payload.sub}`);
@@ -134,10 +144,10 @@ authRouter.post('/refresh', async (req, res) => {
 });
 
 authRouter.post('/logout', async (req, res) => {
-  const { refreshToken } = req.body;
-  if (refreshToken) {
+  const { refreshToken } = req.body ?? {};
+  if (typeof refreshToken === 'string') {
     try {
-      const payload = jwt.verify(refreshToken, process.env.JWT_SECRET);
+      const payload = verifyRefreshToken(refreshToken);
       await redis.del(`refresh:${payload.sub}`);
     } catch { /* Token bereits abgelaufen */ }
   }
@@ -145,14 +155,7 @@ authRouter.post('/logout', async (req, res) => {
 });
 
 function issueTokens(user) {
-  const payload = { sub: user.id, email: user.email, role: user.role, tenantId: user.tenant_id };
-  const accessToken = jwt.sign(payload, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '15m',
-  });
-  const refreshToken = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
-  });
-  return { accessToken, refreshToken };
+  return { accessToken: signAccessToken(user), refreshToken: signRefreshToken(user) };
 }
 
 function storeRefreshToken(userId, token) {

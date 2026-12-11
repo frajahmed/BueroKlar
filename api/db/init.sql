@@ -65,8 +65,15 @@ CREATE TABLE invoices (
   updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_invoices_tenant ON invoices(tenant_id);
+CREATE UNIQUE INDEX idx_invoices_tenant_nr ON invoices(tenant_id, nr);
+CREATE INDEX idx_invoices_tenant_created ON invoices(tenant_id, created_at DESC);
 CREATE INDEX idx_invoices_status ON invoices(tenant_id, status);
+
+-- Lückenlose, race-freie Rechnungsnummern: ein Zähler pro Mandant, atomar hochgezählt.
+CREATE TABLE invoice_counters (
+  tenant_id   UUID PRIMARY KEY,
+  last_number INTEGER NOT NULL DEFAULT 0
+);
 
 -- ── Belege (Ausgaben) ─────────────────────────────────────────────────────────
 CREATE TABLE receipts (
@@ -80,11 +87,12 @@ CREATE TABLE receipts (
   date        DATE NOT NULL DEFAULT CURRENT_DATE,
   note        TEXT,
   file_path   TEXT,              -- gespeicherter Beleg-Scan (verschlüsselt)
+  deleted_at  TIMESTAMPTZ,       -- GoBD: Belege werden storniert, nie physisch gelöscht
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_receipts_tenant ON receipts(tenant_id);
+CREATE INDEX idx_receipts_tenant_date ON receipts(tenant_id, date DESC, created_at DESC) WHERE deleted_at IS NULL;
 
 -- ── Mitarbeiter ───────────────────────────────────────────────────────────────
 CREATE TABLE employees (
@@ -98,16 +106,17 @@ CREATE TABLE employees (
   tax_class     SMALLINT NOT NULL CHECK (tax_class BETWEEN 1 AND 6),
   start_date    DATE NOT NULL,
   iban          TEXT,  -- verschlüsselt gespeichert (AES-256-GCM)
+  deleted_at    TIMESTAMPTZ,  -- Lohnunterlagen unterliegen Aufbewahrungsfristen
   created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX idx_employees_tenant   ON employees(tenant_id);
-CREATE INDEX idx_employees_name     ON employees(tenant_id, last_name, first_name);
+CREATE INDEX idx_employees_name     ON employees(tenant_id, last_name, first_name) WHERE deleted_at IS NULL;
 
 -- ── Lohnabrechnungen ─────────────────────────────────────────────────────────
 CREATE TABLE payrolls (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id   UUID NOT NULL,
   employee_id UUID NOT NULL REFERENCES employees(id) ON DELETE RESTRICT,
   month       TEXT NOT NULL CHECK (month ~ '^\d{4}-(0[1-9]|1[0-2])$'),
   gross_pay   NUMERIC(10,2) NOT NULL CHECK (gross_pay >= 0),
@@ -118,6 +127,25 @@ CREATE TABLE payrolls (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE(employee_id, month)
 );
+
+CREATE INDEX idx_payrolls_tenant_employee ON payrolls(tenant_id, employee_id, month DESC);
+
+-- ── Audit-Log (Änderungsprotokoll, nur anhängen) ──────────────────────────────
+-- Die App-Rolle darf hier nur INSERT und SELECT — kein UPDATE, kein DELETE.
+CREATE TABLE audit_log (
+  id         BIGSERIAL PRIMARY KEY,
+  tenant_id  UUID NOT NULL,
+  user_id    UUID,
+  action     TEXT NOT NULL,   -- 'create' | 'update' | 'cancel'
+  entity     TEXT NOT NULL,   -- 'invoice' | 'receipt' | 'employee' | 'payroll'
+  entity_id  UUID NOT NULL,
+  ip         TEXT,
+  changes    JSONB NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_audit_tenant_created ON audit_log(tenant_id, created_at DESC);
+CREATE INDEX idx_audit_entity         ON audit_log(tenant_id, entity, entity_id);
 
 -- ── Security Log ─────────────────────────────────────────────────────────────
 -- Audit-Trail für sicherheitsrelevante Ereignisse (Login, Sperrung, Zugriffsverstöße).
@@ -148,24 +176,61 @@ CREATE TRIGGER trg_receipts_updated   BEFORE UPDATE ON receipts  FOR EACH ROW EX
 CREATE TRIGGER trg_employees_updated  BEFORE UPDATE ON employees FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- ── Row Level Security (RLS) — Datenbank-Ebene ───────────────────────────────
--- RLS stellt sicher, dass selbst bei einem SQL-Fehler im API-Code
--- ein Mandant niemals Daten eines anderen Mandanten sieht.
+-- Die API verbindet sich als Rolle bk_app (kein Owner, kein Superuser) und setzt pro
+-- Transaktion app.current_tenant (siehe api/lib/tenantDb.js). FORCE sorgt dafür, dass
+-- die Policies auch für den Tabellen-Owner gelten. Fehlt die Einstellung, sieht die
+-- Session keine Zeilen.
 
-ALTER TABLE invoices  ENABLE ROW LEVEL SECURITY;
-ALTER TABLE receipts  ENABLE ROW LEVEL SECURITY;
-ALTER TABLE employees ENABLE ROW LEVEL SECURITY;
--- payrolls hat keine direkte tenant_id — Zugriff wird über employees (tenant_id) gesichert
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'bk_app') THEN
+    CREATE ROLE bk_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+  END IF;
+END $$;
 
--- Policy: Jede Session kann nur Zeilen mit ihrer eigenen tenant_id lesen/schreiben.
--- Die API setzt SET LOCAL app.current_tenant = '<tenantId>' vor jedem Query.
+ALTER TABLE invoices         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invoice_counters ENABLE ROW LEVEL SECURITY;
+ALTER TABLE receipts         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE employees        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE payrolls         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE audit_log        ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE invoices         FORCE ROW LEVEL SECURITY;
+ALTER TABLE invoice_counters FORCE ROW LEVEL SECURITY;
+ALTER TABLE receipts         FORCE ROW LEVEL SECURITY;
+ALTER TABLE employees        FORCE ROW LEVEL SECURITY;
+ALTER TABLE payrolls         FORCE ROW LEVEL SECURITY;
+ALTER TABLE audit_log        FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation ON invoices
-  USING (tenant_id = current_setting('app.current_tenant')::UUID);
+  USING      (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID);
+
+CREATE POLICY tenant_isolation ON invoice_counters
+  USING      (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID);
 
 CREATE POLICY tenant_isolation ON receipts
-  USING (tenant_id = current_setting('app.current_tenant')::UUID);
+  USING      (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID);
 
 CREATE POLICY tenant_isolation ON employees
-  USING (tenant_id = current_setting('app.current_tenant')::UUID);
+  USING      (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID);
 
--- payrolls: Zugriff über employees-JOIN in der API gesichert (kein direkter tenant_id-Filter möglich)
+CREATE POLICY tenant_isolation ON payrolls
+  USING      (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID);
+
+CREATE POLICY tenant_isolation ON audit_log
+  USING      (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::UUID);
+
+-- ── Rechte der App-Rolle (Least Privilege) ────────────────────────────────────
+-- Kein DELETE auf Rechnungen, Belege, Lohn und Audit: GoBD verlangt Unveränderbarkeit.
+GRANT USAGE ON SCHEMA public TO bk_app;
+GRANT SELECT, INSERT, UPDATE ON users, invoices, receipts, employees, payrolls, invoice_counters TO bk_app;
+GRANT SELECT ON stb_assignments TO bk_app;
+GRANT SELECT, INSERT ON audit_log TO bk_app;
+GRANT INSERT ON security_log TO bk_app;
+GRANT USAGE ON SEQUENCE audit_log_id_seq, security_log_id_seq TO bk_app;

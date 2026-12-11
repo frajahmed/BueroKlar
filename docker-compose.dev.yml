@@ -1,0 +1,6 @@
+# Nur für lokale Entwicklung: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+# Legt einen Demo-Nutzer an. Gehört nie in eine Produktivumgebung.
+services:
+  postgres:
+    volumes:
+      - ./api/db/seed.sql:/docker-entrypoint-initdb.d/03_seed.sql:ro

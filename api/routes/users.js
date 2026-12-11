@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import bcrypt from 'bcrypt';
-import { db } from '../server.js';
+import { db, redis } from '../lib/clients.js';
+import { requireRole } from '../middleware/requireRole.js';
 
 export const usersRouter = Router();
 
@@ -73,6 +74,8 @@ usersRouter.post('/me/password', async (req, res) => {
     'UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2',
     [hash, req.user.sub],
   );
+  // Nach einem Passwortwechsel müssen alte Sitzungen ungültig werden.
+  await redis.del(`refresh:${req.user.sub}`);
   res.json({ ok: true });
 });
 
@@ -92,9 +95,7 @@ usersRouter.get('/clients', async (req, res) => {
 });
 
 // Admin: alle Benutzer des eigenen Tenants
-usersRouter.get('/', async (req, res) => {
-  if (req.user.role !== 'admin') return res.status(403).json({ error: 'Kein Zugriff' });
-
+usersRouter.get('/', requireRole('inhaber'), async (req, res) => {
   const result = await db.query(
     'SELECT id, name, email, role, created_at FROM users WHERE tenant_id = $1 ORDER BY created_at',
     [req.tenantId],

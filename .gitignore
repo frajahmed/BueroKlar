@@ -16,3 +16,6 @@ nginx/ssl/
 dist/
 node_modules/
 api/node_modules/
+
+# Datenbank-Backups
+backups/
