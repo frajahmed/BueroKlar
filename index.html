@@ -571,6 +571,31 @@ select.sel:focus { border-color: var(--ink-500); }
 .lang-opt.on { color: #fff; font-weight: 600; }
 
 .w-full { width: 100%; }
+
+/* ── Scanner ── */
+.scan-wrapper { max-width: 900px; margin: 0 auto; padding: 24px; }
+.scan-header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+.scan-title { font-size: 20px; font-weight: 600; }
+.scan-hint { color: var(--ink-500); margin-bottom: 20px; }
+.scan-source-buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+.scan-source-buttons .btn { font-size: 14px; padding: 10px 20px; gap: 8px; }
+.camera-frame { position: relative; border-radius: 10px; overflow: hidden; background: #000; max-width: 640px; }
+.camera-frame video { width: 100%; display: block; }
+.camera-overlay { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px; pointer-events: none; }
+.camera-guide { background: rgba(0,0,0,.55); color: #fff; font-size: 12px; padding: 4px 12px; border-radius: 20px; }
+.scan-actions { display: flex; gap: 10px; margin-top: 14px; justify-content: flex-end; }
+.preview-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 680px) { .preview-layout { grid-template-columns: 1fr; } }
+.preview-image-wrap img { width: 100%; border-radius: 8px; border: 1px solid var(--ink-100); display: block; }
+.preview-analysis { display: flex; flex-direction: column; gap: 12px; }
+.analysis-loading { display: flex; align-items: center; gap: 10px; color: var(--ink-500); padding: 24px 0; }
+.spinner { width: 20px; height: 20px; border: 2px solid var(--ink-200); border-top-color: var(--sage-500); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.confidence-badge { font-size: 12px; padding: 6px 10px; border-radius: 6px; margin-bottom: 4px; }
+.confidence-badge.ok     { background: var(--sage-50);  color: var(--sage-700); }
+.confidence-badge.medium { background: var(--amber-100); color: var(--amber-600); }
+.confidence-badge.warn   { background: var(--rose-100);  color: var(--rose-600); }
+.scan-error { background: var(--rose-100); color: var(--rose-600); border-radius: 6px; padding: 8px 12px; font-size: 12px; }
 </style>
 </head>
 <body>
