@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 
 const ALGORITHM = 'HS256';
@@ -17,7 +18,7 @@ export function signAccessToken(user) {
 export function signRefreshToken(user) {
   return jwt.sign({ sub: user.id, typ: 'refresh' }, secret(), {
     algorithm: ALGORITHM, issuer: ISSUER, audience: AUDIENCE,
-    expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+    jwtid: randomUUID(), expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   });
 }
 
