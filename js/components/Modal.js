@@ -1,43 +1,44 @@
 export class Modal {
   constructor(i18n) {
     this.i18n = i18n;
-    this.el = this._build();
-    document.body.appendChild(this.el);
+    this.el = document.getElementById('modal-bg');
+    this.el.querySelector('.modal-close').onclick = () => this.close();
+    this.el.querySelector('.modal-cancel').onclick = () => this.close();
+    this.el.addEventListener('click', e => { if (e.target === this.el) this.close(); });
   }
 
-  _build() {
-    const el = document.createElement('div');
-    el.className = 'modal-backdrop';
-    el.innerHTML = `
-      <div class="modal" role="dialog" aria-modal="true">
-        <div class="modal-header">
-          <h3 class="modal-title"></h3>
-          <button class="modal-close" aria-label="Close">✕</button>
-        </div>
-        <div class="modal-body"></div>
-        <div class="modal-footer">
-          <button class="btn btn-ghost modal-cancel" data-t="cancel"></button>
-          <button class="btn btn-primary modal-submit"></button>
-        </div>
-      </div>`;
-    el.querySelector('.modal-close').onclick = () => this.close();
-    el.querySelector('.modal-cancel').onclick = () => this.close();
-    el.addEventListener('click', e => { if (e.target === el) this.close(); });
-    return el;
-  }
-
-  open({ title, body, submitLabel, onSubmit }) {
+  open({ title, body, submitLabel, onSubmit, onSuccess, onError }) {
     this.el.querySelector('.modal-title').textContent = title;
     this.el.querySelector('.modal-body').innerHTML = body;
     const submitBtn = this.el.querySelector('.modal-submit');
+    submitBtn.disabled = false;
     submitBtn.textContent = submitLabel || this.i18n.tr('save');
-    submitBtn.onclick = onSubmit;
-    this.el.classList.add('open');
+    const submit = async () => {
+      for (const field of this.el.querySelectorAll('input, select, textarea')) {
+        if (!field.reportValidity()) return;
+      }
+      submitBtn.disabled = true;
+      try {
+        const result = await onSubmit();
+        if (submitBtn.onclick === submit) onSuccess?.(result);
+      } catch (error) {
+        if (submitBtn.onclick === submit && onError) onError(error);
+        else if (!onError) throw error;
+      } finally {
+        if (submitBtn.onclick === submit) submitBtn.disabled = false;
+      }
+    };
+    submitBtn.onclick = submit;
+    this.el.classList.add('on');
     this.i18n.applyAll();
     this.el.querySelector('input, select, textarea')?.focus();
   }
 
-  close() { this.el.classList.remove('open'); }
+  close() {
+    this.el.classList.remove('on');
+    this.el.querySelector('.modal-submit').onclick = null;
+    this.el.querySelector('.modal-body').replaceChildren();
+  }
 
   val(name) {
     const el = this.el.querySelector(`[name="${name}"]`);
