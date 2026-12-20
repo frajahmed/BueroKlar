@@ -65,6 +65,14 @@ test('Leerer Text liefert leere Felder statt Fehler', () => {
   assert.equal(result.date, null);
 });
 
+test('sehr langer OCR-Text wird gekappt und liefert trotzdem schnell ein Ergebnis', () => {
+  const flood = 'müll 1,23\n'.repeat(200_000) + 'Summe 42,00';
+  const started = Date.now();
+  const result = parseReceiptText(flood, today);
+  assert.ok(Date.now() - started < 1000, 'Parsing bleibt unter einer Sekunde');
+  assert.equal(typeof result.amount, 'number');
+});
+
 test('ISO-Datum auf Online-Rechnung', () => {
   const result = parseReceiptText('CloudHost UG\nDatum 2026-10-02\nSoftware Lizenz\nRechnungsbetrag 59,50\nUSt 19 % 9,50', today);
   assert.equal(result.date, '2026-10-02');

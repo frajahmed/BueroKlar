@@ -92,8 +92,13 @@ function rateConfidence(foundCount) {
   return 'low';
 }
 
+const MAX_INPUT_CHARS = 50_000;
+const MAX_LINES = 500;
+
 export function parseReceiptText(rawText, today = new Date()) {
-  const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  // Ein Beleg ist nie so lang. Die Grenze schützt vor überlangem OCR-Text aus einem manipulierten Bild.
+  const capped = String(rawText ?? '').slice(0, MAX_INPUT_CHARS);
+  const lines = capped.split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, MAX_LINES);
   const text = lines.join('\n');
 
   const total = findTotal(lines);

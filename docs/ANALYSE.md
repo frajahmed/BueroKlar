@@ -40,6 +40,7 @@ Status: **erledigt**, **teilweise**, **offen** (mit Phase aus `docs/ROADMAP.md`)
 | Audit Logging | `audit_log` nur anhängbar (INSERT und SELECT), Belege und Mitarbeiter per Soft-Delete (GoBD). Offen: Hash-Kette, Lesezugriffe auf Lohn. | teilweise (P2) |
 | Dependency Scans | Dependabot, `npm audit`, CodeQL, Gitleaks, Trivy. Voraussetzung: `api/package-lock.json` einchecken. | erledigt |
 | Error Hygiene | Zentraler Handler, nach außen nur „Interner Fehler“ plus Request-ID, Postgres-Fehler auf 400/409 abgebildet, Sperre verrät kein Konto mehr. | erledigt |
+| Prompt-Injektion (Foto/PDF für KI) | Aktuell keine KI und kein PDF-Import: OCR läuft lokal, der Parser ist regelbasiert, es gibt nichts zu injizieren. Datei-Intake prüft jetzt den Typ per Signatur (`fileGuard.js`), der Parser kappt überlangen Text. Design für eine spätere KI-Funktion steht in `docs/KI-SICHERHEIT.md`. | heute nicht zutreffend, Design bereit |
 
 ## Was nicht geprüft werden konnte
 
@@ -54,3 +55,4 @@ Status: **erledigt**, **teilweise**, **offen** (mit Phase aus `docs/ROADMAP.md`)
 | 1.000 | Einzelner Server, Backups | Compose auf einer VM, nächtliches verschlüsseltes Backup mit Kopie außerhalb |
 | 10.000 | Datenbankverbindungen, Rechenlast in Berichten | 2+ API-Instanzen (zustandslos dank Redis), PgBouncer im Transaktionsmodus (kompatibel mit `set_config(..., true)`), Worker für Hintergrundjobs, Dateien in Objektspeicher |
 | 100.000+ | Tabellengröße, Lesezugriffe | Partitionierung nach `hash(tenant_id)` und Zeit, Read-Replicas, automatisches Skalieren, WAF und CDN, Notfallplan mit Zielzeiten |
+| 1 Mio+ | Eine Datenbank und eine Region reichen nicht mehr | Mandanten auf mehrere DB-Cluster verteilen (Sharding nach `tenant_id`), zweite Region mit eigener Datenhaltung, Objektspeicher für Belege mit CDN, Suche und Berichte in ein eigenes Lesesystem auslagern, durchgängige Messung (Tracing) und Fehlerbudgets |

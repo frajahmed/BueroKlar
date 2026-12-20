@@ -1,4 +1,5 @@
 import { recognizeText } from '../scanner/ocr.js';
+import { ensureSafeImage } from '../scanner/fileGuard.js';
 import { parseReceiptText } from '../scanner/receiptParser.js';
 
 const CATEGORIES = ['Bürobedarf', 'Bewirtung', 'Reise', 'Software', 'Marketing', 'Sonstiges'];
@@ -163,6 +164,20 @@ export class ScanReceiptView {
 
   async analyze(imageBlob) {
     this.revokePreview();
+
+    let safeType;
+    try {
+      safeType = await ensureSafeImage(imageBlob);
+    } catch (err) {
+      this.showStep('step-preview');
+      this.$('#analysis-loading').hidden = true;
+      this.$('#analysis-form').hidden = true;
+      this.$('#analysis-fail').textContent = err.message;
+      this.$('#analysis-fail').hidden = false;
+      this.$('#btn-retake-fail').hidden = false;
+      return;
+    }
+
     this.previewUrl = URL.createObjectURL(imageBlob);
     this.$('#preview-img').src = this.previewUrl;
     this.showStep('step-preview');
@@ -175,7 +190,7 @@ export class ScanReceiptView {
     try {
       const text = await recognizeText(imageBlob, progress => {
         this.$('#analysis-status').textContent = `Text wird erkannt… ${Math.round(progress * 100)} %`;
-      });
+      }, safeType);
       this.fillForm(parseReceiptText(text));
       this.$('#analysis-form').hidden = false;
     } catch {

@@ -37,3 +37,16 @@ RLS aktiv, Rollen, Audit-Log, Idempotenz, Express 5 mit Error-Handler, Rate Limi
 - Externer Penetrationstest, DSGVO-Löschkonzept abgestimmt mit GoBD-Fristen, ISO-27001-Vorbereitung.
 
 **Abnahme:** Notfallübung (Ausfall der Datenbank) in der Zielzeit bestanden.
+
+## Phase 4 — 1 Mio+ Nutzer
+
+- **Sharding:** Mandanten auf mehrere Datenbank-Cluster verteilen (nach `tenant_id`), mit einem Verzeichnis, das Mandant zu Cluster auflöst. Die RLS- und `withTenant()`-Logik bleibt gleich, nur das Ziel-Cluster wird gewählt.
+- **Zweite Region** mit eigener Datenhaltung, Lastverteilung nach Herkunft, abgestimmter Notfallplan.
+- Berichte und Suche in ein eigenes Lesesystem auslagern, Belege in Objektspeicher mit CDN.
+- Durchgängiges Tracing, Fehlerbudgets und automatische Lastabwehr.
+
+**Abnahme:** Ausfall eines ganzen Clusters betrifft nur dessen Mandanten, der Rest läuft weiter.
+
+## KI-Funktion (jederzeit, nur mit Freigabe)
+
+Eine spätere automatische Belegerkennung per KI darf erst live gehen, wenn die Checkliste in `docs/KI-SICHERHEIT.md` erfüllt ist: Dateiinhalt als Daten, Modell ohne Werkzeuge, Ausgabe über festes Schema mit erneuter Validierung, menschliche Bestätigung, isolierte Ausführung. Bis dahin bleibt es beim lokalen OCR.
