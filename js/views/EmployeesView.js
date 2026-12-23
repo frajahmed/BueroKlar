@@ -1,4 +1,3 @@
-import { Employee } from '../models/Employee.js';
 import { InputValidator } from '../security/InputValidator.js';
 
 export class EmployeesView {
@@ -60,19 +59,22 @@ export class EmployeesView {
           <input class="form-input" name="startDate" type="date" value="${new Date().toISOString().slice(0,10)}">
         </div>`,
       submitLabel: app.tr('create'),
-      onSubmit: () => {
-        const emp = new Employee({
-          firstName: app.modal.val('firstName'),
-          lastName: app.modal.val('lastName'),
-          type: app.modal.val('type'),
-          taxClass: parseInt(app.modal.val('taxClass')),
-          gross: app.modal.val('gross'),
-          startDate: app.modal.val('startDate'),
-        });
-        app.state.push('employees', emp);
-        app.modal.close();
-        app.toast.show(`${emp.fullName}`);
-        app.navigate('employees');
+      onSubmit: async () => {
+        try {
+          const emp = await app.data.createEmployee({
+            firstName: app.modal.val('firstName'),
+            lastName: app.modal.val('lastName'),
+            type: app.modal.val('type'),
+            taxClass: parseInt(app.modal.val('taxClass')),
+            gross: app.modal.val('gross'),
+            startDate: app.modal.val('startDate'),
+          });
+          app.modal.close();
+          app.toast.show(`${emp.fullName}`);
+          app.navigate('employees');
+        } catch (err) {
+          app.toast.show(err.status ? err.message : 'Server nicht erreichbar.', 'error');
+        }
       }
     });
   }

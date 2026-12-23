@@ -216,30 +216,36 @@ export class ScanReceiptView {
     badge.className = `confidence-badge ${hint.css}`;
   }
 
-  save() {
+  async save() {
     const vendor = this.$('#f-vendor').value.trim();
     const amount = parseFloat(this.$('#f-amount').value);
     const vatRate = parseInt(this.$('#f-vat').value, 10);
+    const errorBox = this.$('#analysis-error');
 
     if (!vendor || !(amount > 0)) {
-      const errorBox = this.$('#analysis-error');
       errorBox.textContent = 'Lieferant und Betrag sind erforderlich.';
       errorBox.hidden = false;
       return;
     }
 
-    this.app.state.push('receipts', {
-      vendor,
-      category: this.$('#f-category').value,
-      amount,
-      vatRate,
-      net: Math.round((amount / (1 + vatRate / 100)) * 100) / 100,
-      date: this.$('#f-date').value || new Date().toISOString().slice(0, 10),
-      note: this.$('#f-note').value.trim() || null,
-    });
-
-    this.app.toast.show('Beleg gespeichert');
-    this.close();
+    const saveBtn = this.$('#btn-save');
+    saveBtn.disabled = true;
+    try {
+      await this.app.data.createReceipt({
+        vendor,
+        category: this.$('#f-category').value,
+        amount,
+        vatRate,
+        date: this.$('#f-date').value || undefined,
+        note: this.$('#f-note').value.trim() || undefined,
+      });
+      this.app.toast.show('Beleg gespeichert');
+      this.close();
+    } catch (err) {
+      errorBox.textContent = err.status ? err.message : 'Server nicht erreichbar.';
+      errorBox.hidden = false;
+      saveBtn.disabled = false;
+    }
   }
 
   reset() {

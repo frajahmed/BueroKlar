@@ -74,16 +74,20 @@ export class ReceiptsView {
           </select>
         </div>`,
       submitLabel: app.tr('book'),
-      onSubmit: () => {
-        app.state.push('receipts', {
-          date: app.modal.val('date'),
-          vendor: app.modal.val('vendor'),
-          amount: parseFloat(app.modal.val('amount')),
-          vatRate: parseInt(app.modal.val('vatRate'), 10),
-          category: 'Sonstiges',
-        });
-        app.modal.close();
-        app.navigate('receipts');
+      onSubmit: async () => {
+        try {
+          await app.data.createReceipt({
+            date: app.modal.val('date'),
+            vendor: app.modal.val('vendor'),
+            amount: parseFloat(app.modal.val('amount')),
+            vatRate: parseInt(app.modal.val('vatRate'), 10),
+            category: 'Sonstiges',
+          });
+          app.modal.close();
+          app.navigate('receipts');
+        } catch (err) {
+          app.toast.show(err.status ? err.message : 'Server nicht erreichbar.', 'error');
+        }
       },
     });
   }

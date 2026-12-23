@@ -1,4 +1,3 @@
-import { Invoice } from '../models/Invoice.js';
 import { InputValidator } from '../security/InputValidator.js';
 
 export class InvoicesView {
@@ -84,20 +83,20 @@ export class InvoicesView {
           <input class="form-input" name="paymentDays" type="number" value="14">
         </div>`,
       submitLabel: app.tr('create'),
-      onSubmit: () => {
-        const inv = new Invoice({
-          customer: app.modal.val('customer'),
-          service: app.modal.val('service'),
-          net: app.modal.val('net'),
-          vatRate: parseInt(app.modal.val('vatRate')),
-          paymentDays: parseInt(app.modal.val('paymentDays')),
-        });
-        const all = app.state.get('invoices') || [];
-        inv.nr = `RE-${String(all.length + 1).padStart(4, '0')}`;
-        app.state.push('invoices', inv);
-        app.modal.close();
-        app.toast.show(`${app.tr('new_inv')} ${inv.nr}`);
-        app.navigate('invoices');
+      onSubmit: async () => {
+        try {
+          const inv = await app.data.createInvoice({
+            customer: app.modal.val('customer'),
+            service: app.modal.val('service'),
+            net: app.modal.val('net'),
+            vatRate: parseInt(app.modal.val('vatRate')),
+          });
+          app.modal.close();
+          app.toast.show(`${app.tr('new_inv')} ${inv.nr}`);
+          app.navigate('invoices');
+        } catch (err) {
+          app.toast.show(err.status ? err.message : 'Server nicht erreichbar.', 'error');
+        }
       }
     });
   }

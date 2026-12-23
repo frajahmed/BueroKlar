@@ -13,6 +13,8 @@ import { StbView } from './views/StbView.js';
 import { IntegrationView } from './views/IntegrationView.js';
 import { RolesView } from './views/RolesView.js';
 import { LANGS } from '../i18n/translations.js';
+import { ApiClient, ApiError } from './api.js';
+import { DataService } from './DataService.js';
 
 export class App {
   constructor() {
@@ -20,6 +22,8 @@ export class App {
     this.state = new State();
     this.modal = new Modal(this.i18n);
     this.toast = new Toast();
+    this.api = new ApiClient();
+    this.data = new DataService(this, this.api);
 
     this.views = {
       dashboard: new DashboardView(this),
@@ -36,25 +40,46 @@ export class App {
   }
 
   boot() {
-    this._setupAuth();
     this.i18n.applyAll();
+    this._setupAuth();
   }
 
-  _setupAuth() {
-    const authScreen = document.getElementById('auth-screen');
-    const appScreen = document.getElementById('app-screen');
-
-    const session = JSON.parse(localStorage.getItem('bk_session') || 'null');
-    if (session?.user) {
-      this.state.initTenant(session.user.tenantId);
-      this.state.set('user', session.user);
-      this._showApp();
-      return;
+  async _setupAuth() {
+    if (this.api.refreshToken) {
+      const user = await this.api.restore().catch(() => null);
+      if (user) {
+        await this._enterApp(user);
+        return;
+      }
+      this.api.clearSession();
     }
 
     this._setupAuthTabs();
     this._setupSocialButtons();
     this._setupAuthForm();
+  }
+
+  async _enterApp(user) {
+    this.state.initTenant(user.tenantId);
+    this.state.set('user', user);
+    localStorage.setItem('bk_session', JSON.stringify({ user }));
+    await this.data.loadAll();
+    this._showApp();
+  }
+
+  _backToAuth(message) {
+    document.getElementById('step-role').style.display = 'none';
+    document.getElementById('step-branch').style.display = 'none';
+    document.getElementById('step-auth').style.display = '';
+    const errBox = document.getElementById('auth-err');
+    if (errBox) errBox.textContent = message;
+  }
+
+  _authErrorMessage(err) {
+    if (err instanceof ApiError) {
+      return err.status === 401 ? this.tr('invalid_credentials') : err.message;
+    }
+    return 'Server nicht erreichbar. Bitte später erneut versuchen.';
   }
 
   _setupAuthTabs() {
@@ -90,45 +115,40 @@ export class App {
   }
 
   _setupSocialButtons() {
-    document.getElementById('google-btn').addEventListener('click', () => {
-      this._mockSocialLogin('Google');
-    });
-    document.getElementById('apple-btn').addEventListener('click', () => {
-      this._mockSocialLogin('Apple');
-    });
-  }
-
-  _mockSocialLogin(provider) {
-    this._showRoleStep({ name: `${provider} Nutzer`, email: `user@${provider.toLowerCase()}.com`, provider });
+    const notAvailable = () => this.toast.show('Login über Google/Apple ist noch nicht verfügbar.', 'warn');
+    document.getElementById('google-btn').addEventListener('click', notAvailable);
+    document.getElementById('apple-btn').addEventListener('click', notAvailable);
   }
 
   _setupAuthForm() {
-    document.getElementById('auth-form').addEventListener('submit', (e) => {
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const form = e.target;
       const email = form.email.value;
       const password = form.password.value;
+      const errBox = document.getElementById('auth-err');
+      errBox.textContent = '';
       const isRegister = document.getElementById('tab-register').classList.contains('on');
 
       if (isRegister) {
         const name = form.name?.value || email.split('@')[0];
-        const confirm = form.confirm?.value;
-        if (password !== confirm) {
-          document.getElementById('auth-err').textContent = this.tr('passwords_no_match');
+        if (password !== form.confirm?.value) {
+          errBox.textContent = this.tr('passwords_no_match');
           return;
         }
-        this._showRoleStep({ name, email, provider: 'email' });
-      } else {
-        const stored = JSON.parse(localStorage.getItem('bk_users') || '{}');
-        if (!stored[email]) {
-          document.getElementById('auth-err').textContent = this.tr('invalid_credentials');
-          return;
-        }
-        const loggedInUser = stored[email];
-        this.state.initTenant(loggedInUser.tenantId);
-        this.state.set('user', loggedInUser);
-        this._saveSession(loggedInUser);
-        this._showApp();
+        this._showRoleStep({ name, email, password });
+        return;
+      }
+
+      const submitBtn = document.getElementById('auth-submit-btn');
+      submitBtn.disabled = true;
+      try {
+        const user = await this.api.login(email, password);
+        await this._enterApp(user);
+      } catch (err) {
+        errBox.textContent = this._authErrorMessage(err);
+      } finally {
+        submitBtn.disabled = false;
       }
     });
   }
@@ -179,20 +199,16 @@ export class App {
     });
   }
 
-  _completeRegistration(role, branch) {
-    const tenantId = 'tenant_' + Date.now();
-    const user = { ...this._partial, role, branch, tenantId };
-    const users = JSON.parse(localStorage.getItem('bk_users') || '{}');
-    users[user.email] = user;
-    localStorage.setItem('bk_users', JSON.stringify(users));
-    this.state.initTenant(user.tenantId);
-    this.state.set('user', user);
-    this._saveSession(user);
-    this._showApp();
-  }
-
-  _saveSession(user) {
-    localStorage.setItem('bk_session', JSON.stringify({ user }));
+  async _completeRegistration(role, branch) {
+    const { name, email, password } = this._partial;
+    const btn = document.getElementById(branch ? 'branch-next-btn' : 'role-next-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const user = await this.api.register({ email, password, name, role, branch: branch || undefined });
+      await this._enterApp(user);
+    } catch (err) {
+      this._backToAuth(this._authErrorMessage(err));
+    }
   }
 
   _showApp() {
@@ -256,7 +272,8 @@ export class App {
   }
 
   _bindLogout() {
-    document.getElementById('logout-btn')?.addEventListener('click', () => {
+    document.getElementById('logout-btn')?.addEventListener('click', async () => {
+      await this.api.logout().catch(() => {});
       localStorage.removeItem('bk_session');
       location.reload();
     });
